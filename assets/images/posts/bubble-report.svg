@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="888" viewBox="0 0 680 444" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" role="img" aria-label="리포트 칭찬을 없앨 때 수정하는 곳">
+<title>리포트 칭찬을 없앨 때 수정하는 곳</title>
+<rect x="0" y="0" width="680" height="444" rx="20" fill="#f7f9fc"/>
+<text x="340" y="40" font-size="23" font-weight="700" fill="#192942" text-anchor="middle">리포트 칭찬을 없앨 때 어느 코드를 고칠까요?</text>
+<rect x="20" y="62" width="311" height="46" rx="12" fill="#e4eaf3"/>
+<text x="175" y="93" font-size="20" font-weight="700" fill="#192942" text-anchor="middle">초기 설계</text>
+<rect x="20" y="121" width="311" height="112" rx="14" fill="#ffecd9"/>
+<text x="38" y="159" font-size="20" font-weight="700" fill="#192942" text-anchor="start">화면 방문 서비스</text>
+<text x="38" y="201" font-size="18" font-weight="700" fill="#993d0a" text-anchor="start">리포트면 칭찬 후보 기록</text>
+<rect x="247" y="135" width="68" height="34" rx="17" fill="#ab450e"/>
+<text x="281" y="158" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">수정</text>
+<rect x="20" y="273" width="311" height="112" rx="14" fill="#ffffff"/>
+<text x="38" y="311" font-size="20" font-weight="700" fill="#192942" text-anchor="start">메인 화면 서비스</text>
+<text x="38" y="353" font-size="18" font-weight="500" fill="#566580" text-anchor="start">후보를 비교해 말풍선 선택</text>
+<path d="M175 242v21m-7-7 7 7 7-7" fill="none" stroke="#65748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="349" y="62" width="311" height="46" rx="12" fill="#192942"/>
+<text x="504" y="93" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">변경한 설계</text>
+<rect x="349" y="121" width="311" height="112" rx="14" fill="#ffffff"/>
+<text x="367" y="159" font-size="20" font-weight="700" fill="#192942" text-anchor="start">화면 방문 서비스</text>
+<text x="367" y="201" font-size="18" font-weight="500" fill="#566580" text-anchor="start">방문한 화면 정보 전달</text>
+<rect x="349" y="273" width="311" height="112" rx="14" fill="#ffecd9"/>
+<text x="367" y="311" font-size="20" font-weight="700" fill="#192942" text-anchor="start">말풍선 모듈</text>
+<text x="367" y="353" font-size="18" font-weight="700" fill="#993d0a" text-anchor="start">리포트면 칭찬 후보 기록</text>
+<rect x="576" y="287" width="68" height="34" rx="17" fill="#ab450e"/>
+<text x="610" y="310" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">수정</text>
+<path d="M504 242v21m-7-7 7 7 7-7" fill="none" stroke="#65748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="340" y="420" font-size="18" font-weight="500" fill="#566580" text-anchor="middle">방문 기록은 그대로 두고, 칭찬 조건을 판단하는 곳만 고칩니다.</text>
+</svg>

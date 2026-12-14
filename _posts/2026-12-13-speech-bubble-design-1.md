@@ -394,4 +394,4 @@ async function onVisit(
 
 이를 확인하기 위해 부하 테스트를 진행했습니다. 그런데 예상과 다른 결과가 나왔습니다. 응답 시간은 크게 늘어났는데 DB는 여전히 한가했습니다.
 
-2편. DB는 한가한데 왜 커넥션은 부족할까?
+[2편. DB는 한가한데 왜 커넥션은 부족할까?](/backend/speech-bubble-performance-2/)

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="868" viewBox="0 0 680 434" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" role="img" aria-label="후보 세 개에서 과제 절반 완료를 고른 이유">
+<title>후보 세 개에서 과제 절반 완료를 고른 이유</title>
+<rect x="0" y="0" width="680" height="434" rx="20" fill="#f7f9fc"/>
+<text x="25" y="41" font-size="22" font-weight="700" fill="#192942" text-anchor="start">①  우선순위가 가장 높은 후보를 남깁니다.</text>
+<rect x="22" y="62" width="636" height="53" rx="10" fill="#ffffff"/>
+<text x="43" y="96" font-size="18" font-weight="700" fill="#566580" text-anchor="start">101번 사건</text>
+<text x="215" y="96" font-size="20" font-weight="700" fill="#192942" text-anchor="start">과제 한 건 완료</text>
+<text x="633" y="96" font-size="18" font-weight="700" fill="#566580" text-anchor="end">순위가 낮아 제외</text>
+<rect x="22" y="123" width="636" height="53" rx="10" fill="#edf2ff"/>
+<text x="43" y="157" font-size="18" font-weight="700" fill="#3056c7" text-anchor="start">102번 사건</text>
+<text x="215" y="157" font-size="20" font-weight="700" fill="#192942" text-anchor="start">과제 절반 완료</text>
+<text x="633" y="157" font-size="18" font-weight="700" fill="#3056c7" text-anchor="end">공동 1위</text>
+<rect x="22" y="184" width="636" height="53" rx="10" fill="#ddf7ed"/>
+<text x="43" y="218" font-size="18" font-weight="700" fill="#00745d" text-anchor="start">현재 상태</text>
+<text x="215" y="218" font-size="20" font-weight="700" fill="#192942" text-anchor="start">오늘 목표 달성</text>
+<text x="633" y="218" font-size="18" font-weight="700" fill="#00745d" text-anchor="end">공동 1위</text>
+<path d="M340 249v21m-7-7 7 7 7-7" fill="none" stroke="#65748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="25" y="311" font-size="22" font-weight="700" fill="#192942" text-anchor="start">②  동률이면 이번에만 가능한 사건을 먼저 고릅니다.</text>
+<rect x="22" y="332" width="636" height="80" rx="14" fill="#192942"/>
+<circle cx="58" cy="372" r="19" fill="#a8f2d9"/>
+<text x="58" y="380" font-size="23" font-weight="700" fill="#192942" text-anchor="middle">✓</text>
+<text x="93" y="380" font-size="23" font-weight="700" fill="#ffffff" text-anchor="start">과제 절반 완료</text>
+<text x="634" y="379" font-size="17" font-weight="500" fill="#c5e2f5" text-anchor="end">목표 달성은 다음 방문에 다시 판단</text>
+</svg>
