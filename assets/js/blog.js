@@ -12,8 +12,9 @@
   }
 
   // 외부 링크 새 탭. rel은 통째로 바꾸지 않고 덧붙임 (me, nofollow 유지)
+  // 큰 그림 링크(.img-link)는 페이지 위 창으로 여니 뺌
   function initExternalLinks() {
-    document.querySelectorAll('a[href^="http"]').forEach(function (link) {
+    document.querySelectorAll('a[href^="http"]:not(.img-link)').forEach(function (link) {
       if (link.hostname !== window.location.hostname) {
         link.target = '_blank';
         link.relList.add('noopener', 'noreferrer');
@@ -88,18 +89,27 @@
       highlight.prepend(gutter);
 
       var timer = null;
+      function show(label, message) {
+        button.textContent = label;
+        announce(message);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.textContent = '복사';
+          announce('');
+        }, 1500);
+      }
+      function fail() {
+        show('복사 실패', '코드를 복사하지 못했습니다');
+      }
       button.addEventListener('click', function () {
-        if (!navigator.clipboard) return;
+        if (!navigator.clipboard) {
+          fail();
+          return;
+        }
         // 줄 번호는 code 바깥이라 안 딸려 옴
         navigator.clipboard.writeText(code.textContent).then(function () {
-          button.textContent = '복사됨';
-          announce('코드를 복사했습니다');
-          clearTimeout(timer);
-          timer = setTimeout(function () {
-            button.textContent = '복사';
-            announce('');
-          }, 1500);
-        }, function () {});
+          show('복사됨', '코드를 복사했습니다');
+        }, fail);
       });
     });
   }
@@ -240,6 +250,11 @@
       script.crossOrigin = 'anonymous';
       script.async = true;
       container.appendChild(script);
+      // 신호가 오면 아래 message 처리가 문구를 지우니, 10초 뒤에도 남아 있으면 못 불러온 것
+      setTimeout(function () {
+        var status = container.querySelector('.comments__status');
+        if (status) status.textContent = '댓글을 불러오지 못했습니다. 새로고침해 보세요.';
+      }, 10000);
     }
 
     window.addEventListener('message', function onMessage(event) {
@@ -291,6 +306,7 @@
     var status = dialog.querySelector('#search-status');
     var count = dialog.querySelector('#search-count');
     var results = dialog.querySelector('#search-results');
+    var more = dialog.querySelector('#search-more');
     var index = null;
     var loading = null;
 
@@ -384,22 +400,30 @@
         html += '<mark>' + escapeHtml(text.slice(range[0], range[1])) + '</mark>';
         cursor = range[1];
       });
-      return { html: html + escapeHtml(text.slice(cursor)), first: merged.length ? merged[0][0] : -1 };
+      return html + escapeHtml(text.slice(cursor));
     }
 
+    // 발췌는 본문 전체라서 첫 일치 앞 16자쯤부터 160자만 넣음 (결과 링크가 글 전체를 읽지 않게)
     function snippet(text, terms) {
-      var found = highlight(text, terms);
-      if (found.first <= 24) return found.html;
-      // 첫 일치 부분이 보이게 앞을 자름
-      var start = text.lastIndexOf(' ', found.first - 16);
-      start = start > 0 ? start + 1 : found.first - 16;
-      return '…' + highlight(text.slice(start), terms).html;
+      var lower = text.toLowerCase();
+      var first = -1;
+      terms.forEach(function (term) {
+        var at = lower.indexOf(term);
+        if (at !== -1 && (first === -1 || at < first)) first = at;
+      });
+      var start = 0;
+      if (first > 24) {
+        var space = text.lastIndexOf(' ', first - 16);
+        start = space !== -1 && first - space < 40 ? space + 1 : first - 16;
+      }
+      return (start ? '…' : '') + highlight(text.slice(start, start + 160), terms);
     }
 
     function search() {
       var text = input.value.trim();
       results.innerHTML = '';
       count.textContent = '';
+      more.hidden = true;
       if (!text) {
         status.textContent = '';
         return;
@@ -408,6 +432,7 @@
       var terms = text.toLowerCase().split(lunr.tokenizer.separator).filter(Boolean);
       if (!found.length) {
         status.textContent = '‘' + text + '’에 맞는 글이 없습니다.';
+        more.hidden = false;
         return;
       }
       status.textContent = '';
@@ -417,7 +442,7 @@
         var li = document.createElement('li');
         li.innerHTML =
           '<a href="' + escapeHtml(doc.url) + '">' +
-            '<span class="search__title">' + highlight(doc.title, terms).html + '</span>' +
+            '<span class="search__title">' + highlight(doc.title, terms) + '</span>' +
             '<span class="search__excerpt">' + snippet(doc.excerpt, terms) + '</span>' +
           '</a>';
         results.appendChild(li);
@@ -459,7 +484,50 @@
     });
   }
 
+  // 본문 칸보다 큰 그림(post.html이 원본 링크 .img-link로 감쌈)을 누르면 페이지 위 창에 화면 크기만큼 띄움.
+  // 본문 그림의 srcset을 넘겨서 브라우저가 화면에 맞는 크기를 고름. JS가 없으면 링크대로 원본이 열림
+  function initImageViewer() {
+    var links = document.querySelectorAll('.post-content .img-link');
+    if (!links.length || typeof HTMLDialogElement !== 'function') return;
+    var dialog = document.createElement('dialog');
+    dialog.className = 'img-view';
+    dialog.setAttribute('aria-label', '그림 크게 보기');
+    dialog.innerHTML =
+      '<button type="button" class="img-view__close" aria-label="닫기">' +
+        '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>' +
+      '</button><img class="img-view__img" alt="">';
+    document.body.appendChild(dialog);
+    var big = dialog.querySelector('img');
+    var opener;
+
+    links.forEach(function (link) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', function (event) {
+        // ⌘·Ctrl·Shift 클릭은 브라우저대로 새 탭·새 창에 원본
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        var img = link.querySelector('img');
+        opener = link;
+        big.alt = img.alt;
+        big.sizes = '100vw';
+        big.srcset = img.srcset;
+        big.src = img.src;
+        dialog.showModal();
+      });
+    });
+    // 그림·뒤 화면·닫기 버튼 어디를 눌러도 닫음. ESC는 브라우저가 닫아 줌
+    dialog.addEventListener('click', function () {
+      dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      big.removeAttribute('srcset');
+      big.removeAttribute('src');
+      opener.focus();
+    });
+  }
+
   initExternalLinks();
+  initImageViewer();
   initCodeBlocks();
   initScrollers();
   initToc();

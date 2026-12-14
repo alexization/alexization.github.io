@@ -1,49 +1,99 @@
 @use "tokens" as *;
 
-.series {
-  margin-top: 24px;
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--surface-gray);
+// 카드 틀·요약 줄·화살표는 _fold-card.scss
+.series__label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 400;
 }
 
-.series__title {
-  margin: 0 0 8px;
-  color: var(--text-heading);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.35;
-  word-break: keep-all;
-  overflow-wrap: break-word;
+.series__pos {
+  flex: none;
+  color: var(--text-sub);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    color: var(--text-heading);
+    font-weight: 600;
+  }
+}
+
+// 몇 편째인지 칸 막대: 지나온 편 연한 잎 녹색, 지금 편 숲 녹색(지금 여기 = 녹색 책갈피)
+.series__bar {
+  display: flex;
+  gap: 3px;
+  margin-top: 12px;
+
+  span {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  .is-done {
+    background: var(--green-leaf);
+  }
+
+  .is-now {
+    background: var(--green);
+  }
 }
 
 .series__list {
   margin: 0;
-  padding-left: 1.25em;
-  color: var(--text-body);
-  font-size: 15px;
-  line-height: 1.6;
-  list-style: disc;
-  word-break: keep-all;
-  overflow-wrap: break-word;
+  padding: 0;
+  list-style: none;
+  counter-reset: series;
 
-  li + li {
-    margin-top: 4px;
+  li {
+    counter-increment: series;
   }
 
-  a {
+  // 현재 편은 TOC 현재 위치와 같은 모양(안개 녹색 면 + 왼쪽 3px 숲 녹색 선)
+  a,
+  strong {
+    display: flex;
+    gap: 12px;
+    padding: 8px 12px;
+    border-left: 3px solid transparent;
+    border-radius: 0 4px 4px 0;
     color: var(--text-body);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
     text-decoration: none;
+    word-break: keep-all;
+    overflow-wrap: break-word;
 
-    &:hover {
+    &::before {
+      content: counter(series, decimal-leading-zero);
+      flex: none;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      background: var(--surface-gray);
       color: var(--text-heading);
-      text-decoration: underline;
-      text-underline-offset: 3px;
     }
   }
 
   strong {
-    color: var(--text-heading);
-    font-weight: 700;
+    border-left-color: var(--green);
+    background: var(--green-mist);
+    color: var(--green);
+    font-weight: 600;
+
+    &::before {
+      color: var(--green);
+    }
   }
 }

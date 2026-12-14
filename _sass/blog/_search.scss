@@ -72,13 +72,14 @@
   border-radius: 6px;
   background: var(--bg);
   color: var(--text-sub);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: .5px;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 
-  &:hover {
-    color: var(--text-heading);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-heading);
+    }
   }
 }
 
@@ -90,6 +91,25 @@
 
   &:not(:empty) {
     padding-block: 20px;
+  }
+}
+
+// 결과 없을 때만 (blog.js가 hidden을 뗌). 위 문구의 아래 20px에 붙여 씀
+.search__more {
+  margin: -12px 0 0;
+  padding: 0 20px 20px;
+  font-size: 14px;
+
+  a {
+    color: var(--green);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--green-dark);
+      }
+    }
   }
 }
 
@@ -112,13 +132,15 @@
     color: inherit;
     text-decoration: none;
 
-    &:hover,
     &:focus-visible {
       background: var(--surface-gray);
+      outline-offset: -2px;
     }
 
-    &:focus-visible {
-      outline-offset: -2px;
+    @media (hover: hover) {
+      &:hover {
+        background: var(--surface-gray);
+      }
     }
   }
 

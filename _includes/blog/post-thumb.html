@@ -1,5 +1,5 @@
 {%- comment -%}
-  썸네일 순서: og_image → image → overlay_image → teaser(사이트 logo면 건너뜀). 없으면 아무것도 안 찍음(감싼 칸의 그라데이션이 보임)
+  썸네일 순서: og_image → image → overlay_image → teaser(사이트 logo면 건너뜀). 없으면 아무것도 안 찍음(감싼 칸이 비어서 :empty로 그라데이션을 보이거나 칸을 숨김)
   include.sizes: 썸네일이 차지하는 폭(크기별 주소 고르기용). include.loading이 eager면 먼저 받음(첫 화면 큰 그림)
 {%- endcomment -%}
 {%- assign thumb_post = include.post -%}

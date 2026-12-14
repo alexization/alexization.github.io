@@ -9,6 +9,7 @@
 @use "blog/prose";
 @use "blog/code";
 @use "blog/rouge-github";
+@use "blog/fold-card";
 @use "blog/toc";
 @use "blog/series";
 @use "blog/post-end";
@@ -16,3 +17,4 @@
 @use "blog/home";
 @use "blog/taxonomy";
 @use "blog/search";
+@use "blog/img-view";

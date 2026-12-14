@@ -1,17 +1,34 @@
 {%- if page.series -%}
 {%- assign series_posts = site.posts | where: "series", page.series | sort: "date" -%}
-<nav class="series" aria-label="시리즈: {{ page.series | escape }}">
-  <p class="series__title">{{ page.series }}</p>
-  <ol class="series__list">
-    {%- for post in series_posts %}
-    <li>
-      {%- if post.url == page.url -%}
-      <strong aria-current="page">{{ post.title | markdownify | strip_html | strip }}</strong>
-      {%- else -%}
-      <a href="{{ post.url | relative_url }}">{{ post.title | markdownify | strip_html | strip }}</a>
-      {%- endif -%}
-    </li>
-    {%- endfor %}
-  </ol>
+{%- for post in series_posts -%}{%- if post.url == page.url -%}{%- assign series_index = forloop.index -%}{%- endif -%}{%- endfor -%}
+<nav class="series fold-card" aria-label="시리즈: {{ page.series | escape }}">
+  <details{% if series_posts.size <= 4 %} open{% endif %}>
+    <summary class="fold-card__summary">
+      <span class="fold-card__row">
+        <span class="fold-card__name"><span class="series__label">시리즈</span> {{ page.series }}</span>
+        <span class="series__pos" aria-hidden="true"><b>{{ series_index }}</b> / {{ series_posts.size }}</span>
+        <span class="sr-only">{{ series_posts.size }}편 중 {{ series_index }}편</span>
+        <svg class="fold-card__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="series__bar" aria-hidden="true">
+        {%- for post in series_posts -%}
+        <span{% if forloop.index < series_index %} class="is-done"{% elsif forloop.index == series_index %} class="is-now"{% endif %}></span>
+        {%- endfor -%}
+      </span>
+    </summary>
+    <ol class="series__list">
+      {%- for post in series_posts %}
+      {%- capture series_prefix -%}[{{ page.series }} #{{ forloop.index }}] {%- endcapture -%}
+      {%- assign series_title = post.title | markdownify | strip_html | strip | remove_first: series_prefix | strip %}
+      <li>
+        {%- if post.url == page.url -%}
+        <strong aria-current="page">{{ series_title }}</strong>
+        {%- else -%}
+        <a href="{{ post.url | relative_url }}">{{ series_title }}</a>
+        {%- endif -%}
+      </li>
+      {%- endfor %}
+    </ol>
+  </details>
 </nav>
 {%- endif -%}

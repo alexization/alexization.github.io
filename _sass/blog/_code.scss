@@ -148,8 +148,10 @@
   font-weight: 500;
   cursor: pointer;
 
-  &:hover {
-    color: var(--text-heading);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-heading);
+    }
   }
 
   &:focus-visible {

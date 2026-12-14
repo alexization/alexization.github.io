@@ -1,0 +1,50 @@
+@use "tokens" as *;
+
+// 큰 그림 보기 창(blog.js initImageViewer). 화면을 다 덮고 어두운 뒤 화면 위 가운데에 그림만
+.img-view {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: none;
+  cursor: zoom-out;
+
+  &[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // ::backdrop 안에서는 CSS 변수를 안 씀 (브라우저마다 상속이 다름)
+  &::backdrop {
+    background: rgba(25, 31, 40, .8);
+  }
+}
+
+// 투명 PNG도 본문에서처럼 흰 바탕 위에 보이게
+.img-view__img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.img-view__close {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  // 밝은 그림 모서리와 겹쳐도 보이게
+  background: rgba(25, 31, 40, .6);
+  color: #fff;
+  cursor: pointer;
+}

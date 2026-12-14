@@ -16,9 +16,11 @@
   color: inherit;
   text-decoration: none;
 
-  &:hover .card__title {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    &:hover .card__title {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 }
 
@@ -47,6 +49,7 @@
   line-height: 1.5;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -62,5 +65,15 @@
 @media (max-width: $mobile) {
   .card-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  // 한 열 전체 폭 16:9 칸이라 그림이 없으면 안 그림
+  .card__thumb:empty {
+    display: none;
+  }
+
+  // 그림 칸과 띄우던 여백이라 그림이 없으면 뺌
+  .card__thumb:empty + .card__title {
+    margin-top: 0;
   }
 }

@@ -53,8 +53,10 @@
   word-break: keep-all;
   overflow-wrap: break-word;
 
-  &:hover {
-    color: var(--text-heading);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-heading);
+    }
   }
 
   // 스크롤 칸(.toc__inner)이 바깥 테두리를 잘라서 안으로 당김
@@ -102,8 +104,10 @@
   color: var(--text-sub);
   cursor: pointer;
 
-  &:hover {
-    color: var(--text-heading);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-heading);
+    }
   }
 
   svg {
@@ -119,5 +123,34 @@
   .toc--collapsible .toc__list > li.has-children,
   .toc__toggle svg {
     transition: none;
+  }
+}
+
+// 1400px 이하: 본문 위 접이식 목차. 모양은 시리즈 상자(_series.scss)와 같은 값.
+// 1401px 이상은 display: none이라 오른쪽 .toc와 "목차" 내비게이션이 겹치지 않음
+// 카드 틀·요약 줄·화살표는 _fold-card.scss
+@media (min-width: $toc-min) {
+  .toc-inline {
+    display: none;
+  }
+}
+
+// 15px × 1.6 + 위아래 6px = 누르는 자리 36px
+.toc-inline a {
+  display: block;
+  padding: 6px 0;
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1.6;
+  text-decoration: none;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-heading);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 }

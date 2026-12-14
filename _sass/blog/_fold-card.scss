@@ -1,0 +1,67 @@
+@use "tokens" as *;
+
+// 시리즈 상자와 접이식 목차가 같이 쓰는 흰 카드. 이전/다음 카드와 같은 틀(1px 선, 12px 둥글기)
+.fold-card {
+  margin-top: 24px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: border-color .2s ease-out;
+
+  @media (hover: hover) {
+    &:has(.fold-card__summary:hover) {
+      border-color: var(--line-table);
+    }
+  }
+
+  > details[open] {
+    padding-bottom: 16px;
+  }
+}
+
+// 카드 안쪽 여백까지 요약 줄이 덮어서 접힌 카드는 어디를 눌러도 열림
+.fold-card__summary {
+  display: block;
+  margin: 0 -20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.fold-card__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fold-card__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-heading);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+// TOC 소목차 화살표와 같은 모양: 접힘 →, 펼침 ↓. 애니메이션은 없음
+.fold-card__chevron {
+  flex: none;
+  color: var(--text-sub);
+
+  @media (hover: hover) {
+    .fold-card__summary:hover & {
+      color: var(--text-heading);
+    }
+  }
+
+  details[open] > .fold-card__summary & {
+    transform: rotate(90deg);
+  }
+}

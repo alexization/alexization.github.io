@@ -1,6 +1,6 @@
 // 값은 docs/redesign/02-brief.md 1절(고정)
 
-// 화면 구분: 모바일 = 768px 이하, 코드 블록 480px 이하, TOC 1401px 이상
+// 화면 구분: 모바일 = 768px 이하, 코드 블록 480px 이하, 오른쪽 TOC 1401px 이상(그 아래는 본문 위 접이식 목차)
 $mobile: 768px;
 $code-narrow: 480px;
 $toc-min: 1401px;

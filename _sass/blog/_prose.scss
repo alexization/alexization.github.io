@@ -13,6 +13,7 @@
   line-height: 1.35;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .post-date {
@@ -49,8 +50,10 @@
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
 
-    &:hover {
-      color: var(--green-dark);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--green-dark);
+      }
     }
   }
 
@@ -67,6 +70,7 @@
     color: var(--text-heading);
     font-weight: 700;
     line-height: 1.35;
+    text-wrap: balance;
     scroll-margin-top: 24px;
   }
 
@@ -152,10 +156,22 @@
     border-top: 1px solid var(--line);
   }
 
+  // 흰 배경 그림이 종이와 붙지 않게 안쪽 1px 선. 팔레트 색을 쓰면 가장자리에 색 띠가 생겨서 순수 검정 10%
   img {
     display: block;
     margin-inline: auto;
     border-radius: 8px;
+    outline: 1px solid rgb(0 0 0 / .1);
+    outline-offset: -1px;
+  }
+
+  // 큰 그림 링크(post.html, 누르면 blog.js가 크게 보기 창을 띄움)는 칸보다 큰 그림만 감싸서 그림이 칸을 꽉 채움.
+  // block이라 포커스 링이 그림 둘레
+  .img-link {
+    display: block;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: zoom-in;
   }
 
   figure {

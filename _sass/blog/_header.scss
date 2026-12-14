@@ -50,9 +50,14 @@
     text-decoration: none;
     white-space: nowrap;
 
-    &:hover,
     &[aria-current="page"] {
       color: var(--text-heading);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-heading);
+      }
     }
   }
 }
@@ -69,8 +74,10 @@
   color: var(--text-sub);
   cursor: pointer;
 
-  &:hover {
-    color: var(--text-heading);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text-heading);
+    }
   }
 }
 

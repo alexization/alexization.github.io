@@ -57,8 +57,10 @@
       inset: -9px -8px;
     }
 
-    &:hover {
-      color: var(--text-heading);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-heading);
+      }
     }
   }
 }
@@ -88,8 +90,10 @@
   border-radius: 12px;
   transition: border-color .2s ease-out;
 
-  &:has(.entry__link:hover) {
-    border-color: var(--line-table);
+  @media (hover: hover) {
+    &:has(.entry__link:hover) {
+      border-color: var(--line-table);
+    }
   }
 }
 
@@ -121,6 +125,7 @@
   line-height: 1.5;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -136,9 +141,11 @@
     inset: 0;
   }
 
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 }
 
@@ -188,6 +195,11 @@
     aspect-ratio: 16 / 9;
   }
 
+  // 그림 없는 16:9 칸은 녹색 면만 크게 남아서 안 그림
+  .entry__thumb:empty {
+    display: none;
+  }
+
   .entry__body {
     padding: 20px 24px;
   }
@@ -235,6 +247,10 @@
 
   .entry__thumb {
     aspect-ratio: 16 / 9;
+  }
+
+  .entry__thumb:empty {
+    display: none;
   }
 
   // 제목 2줄 자르기는 가로형 규칙. 세로형은 폭이 좁아서 제목 전체를 보여 줌

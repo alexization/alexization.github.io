@@ -1,0 +1,19 @@
+{%- comment -%}
+  1400px 이하용 본문 위 접이식 목차. 오른쪽 .toc와 같은 목록, JS 없음(blog.js initToc는 .toc만 잡음).
+  제목이 없어 목록이 비면 상자를 안 그림.
+{%- endcomment -%}
+{%- assign toc_max = page.toc_max | default: 3 -%}
+{%- capture toc_list -%}{% include toc.html html=content sanitize=true h_min=2 h_max=toc_max skip_no_ids=true class="toc__list" %}{%- endcapture -%}
+{%- if toc_list contains '<li' -%}
+<nav class="toc-inline fold-card" aria-label="목차">
+  <details>
+    <summary class="fold-card__summary">
+      <span class="fold-card__row">
+        <span class="fold-card__name">목차</span>
+        <svg class="fold-card__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </summary>
+    {{ toc_list }}
+  </details>
+</nav>
+{%- endif -%}
