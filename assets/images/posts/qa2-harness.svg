@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 486" width="640" height="486" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif"><title id="title">같은 모델을 호출해도 달라지는 것</title><defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M1 1l4 2.5L1 6" fill="none" stroke="#82929a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="640" height="486" rx="24" fill="#f3f6f7" stroke="none" stroke-width="1.5"/>
+<rect x="24" y="23" width="53" height="39" rx="13" fill="#225c4b" stroke="none" stroke-width="1.5"/>
+<text x="50" y="51" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">01</text>
+<text x="94" y="52" font-size="26" font-weight="700" text-anchor="start" fill="#19242c">같은 모델을 호출해도 달라지는 것</text>
+<rect x="22" y="86" width="290" height="374" rx="16" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="328" y="86" width="290" height="374" rx="16" fill="#fff" stroke="none" stroke-width="1.5"/>
+<text x="167" y="128" font-size="26" font-weight="600" text-anchor="middle" fill="#19242c">Claude Code</text>
+<text x="167" y="162" font-size="20" font-weight="500" text-anchor="middle" fill="#526471">도구를 연결한 경우</text>
+<rect x="67" y="194" width="200" height="56" rx="13" fill="#e6eefb" stroke="none" stroke-width="1.5"/>
+<text x="167.0" y="230.0" font-size="23" font-weight="600" text-anchor="middle" fill="#315988">Claude 모델</text>
+<text x="473" y="128" font-size="26" font-weight="600" text-anchor="middle" fill="#19242c">Messages API</text>
+<text x="473" y="162" font-size="20" font-weight="500" text-anchor="middle" fill="#526471">요청 한 줄만 보낸 경우</text>
+<rect x="373" y="194" width="200" height="56" rx="13" fill="#e6eefb" stroke="none" stroke-width="1.5"/>
+<text x="473.0" y="230.0" font-size="23" font-weight="600" text-anchor="middle" fill="#315988">Claude 모델</text>
+<path d="M133 252v58" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M202 313v-58" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="96" y="288" font-size="19" font-weight="600" text-anchor="middle" fill="#526471">요청</text>
+<text x="241" y="288" font-size="19" font-weight="600" text-anchor="middle" fill="#526471">결과</text>
+<rect x="56" y="318" width="222" height="56" rx="13" fill="#def1e8" stroke="none" stroke-width="1.5"/>
+<text x="167.0" y="354.0" font-size="22" font-weight="600" text-anchor="middle" fill="#225c4b">하네스 · 도구 실행</text>
+<path d="M473 253v58" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="366" y="318" width="214" height="56" rx="13" fill="#fff" stroke="#cfdae0" stroke-width="1.5"/>
+<text x="473.0" y="354.0" font-size="23" font-weight="600" text-anchor="middle" fill="#19242c">텍스트 응답</text>
+<text x="167" y="425" font-size="21" font-weight="700" text-anchor="middle" fill="#225c4b">결과를 보고 다음 행동</text>
+<text x="473" y="425" font-size="21" font-weight="600" text-anchor="middle" fill="#526471">브라우저 관찰 없음</text>
+</svg>

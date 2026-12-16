@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" viewBox="0 0 600 400" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" text-anchor="middle" letter-spacing="-.6" font-size="23" fill="#172334">
+  <title id="title">기획자와 연구원이 동시에 요청한 계정을 한 명의 개발자가 준비하는 예</title>
+  <rect width="600" height="400" fill="white"/>
+  <g fill="#f2f5f8">
+    <rect x="18" y="16" width="274" height="97" rx="18"/>
+    <rect x="308" y="16" width="274" height="97" rx="18"/>
+  </g>
+  <g fill="#52647a" font-size="21" font-weight="600">
+    <text x="155" y="52">기획자</text><text x="445" y="52">연구원</text>
+  </g>
+  <g font-weight="700">
+    <text x="155" y="87">단원 완료 직전 계정</text>
+    <text x="445" y="87">오답이 쌓인 계정</text>
+  </g>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M155 114v9q0 16 16 16h258q16 0 16-16v-9M300 139v24m-7-7 7 7 7-7" stroke="#8392a5"/>
+    <path d="M300 248v30H171q-16 0-16 16v10m-7-7 7 7 7-7" stroke="#00866e"/>
+    <path d="M300 278h129q16 0 16 16v10m-7-7 7 7 7-7" stroke="#ad651b" stroke-dasharray="5 6"/>
+  </g>
+  <rect x="102" y="169" width="396" height="82" rx="19" fill="#203646"/>
+  <text x="300" y="202" fill="#fff" font-weight="700">백엔드 개발자 1명</text>
+  <text x="300" y="232" fill="#deebf3" font-size="21">한 번에 한 계정씩 준비</text>
+  <rect x="18" y="311" width="274" height="72" rx="18" fill="#def8f0"/>
+  <rect x="308" y="311" width="274" height="72" rx="18" fill="#fff2df"/>
+  <g font-weight="700">
+    <text x="155" y="355" fill="#006854">기획자는 QA 시작</text>
+    <text x="445" y="355" fill="#8e4b0e">연구원은 대기 중</text>
+  </g>
+</svg>

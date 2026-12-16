@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 364" width="660" height="364" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" letter-spacing="-.6" role="img" aria-labelledby="title desc">
+  <title id="title">동료의 피드백을 다음 개선으로 연결하는 과정</title>
+  <desc id="desc">동료가 막힌 곳을 듣고 실행 기록을 확인한 뒤 한 가지를 고치고 같은 업무를 다시 맡겨 봅니다.</desc>
+  <rect width="660" height="364" fill="#f7f9fb"/>
+  <defs>
+    <rect id="card" width="265" height="130" rx="16"/>
+    <path id="arrow" d="M-16 0H16m-9-9 9 9-9 9" fill="none" stroke="#65778d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <g fill="#e6edf5">
+    <use href="#card" x="32" y="26"/><use href="#card" x="363" y="26"/>
+    <use href="#card" x="363" y="208"/><use href="#card" x="32" y="208" fill="#c6f3e7"/>
+  </g>
+  <use href="#arrow" transform="translate(330 91)"/>
+  <use href="#arrow" transform="translate(495 182) rotate(90)"/>
+  <use href="#arrow" transform="translate(330 273) rotate(180)"/>
+  <use href="#arrow" transform="translate(165 182) rotate(270)"/>
+  <g text-anchor="middle" font-weight="700" font-size="25" fill="#19293b">
+    <text x="165" y="81">1. 동료의 경험 듣기</text>
+    <text x="495" y="81">2. 실행 기록 살펴보기</text>
+    <text x="495" y="263">3. 한 가지 바꾸기</text>
+    <text x="165" y="263" fill="#006650">4. 같은 일 다시 해 보기</text>
+  </g>
+  <g text-anchor="middle" font-size="22" fill="#41556b">
+    <text x="165" y="120">어디서 막혔나요?</text>
+    <text x="495" y="120">왜 멈췄을까?</text>
+    <text x="495" y="302">무엇부터 고칠까?</text>
+    <text x="165" y="302" fill="#006650">이번엔 혼자 끝냈나요?</text>
+  </g>
+</svg>

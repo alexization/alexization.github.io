@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="458" viewBox="0 0 660 458" role="img" aria-labelledby="title desc" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" fill="#19293b" letter-spacing="-.6">
+  <title id="title">에이전트가 다음 문제로 넘어가는 과정</title>
+  <desc id="desc">짧은 칫솔을 선택하고 2~3초 뒤 다음 화면을 캡처하면 자 문제가 보입니다. 실행 후반에 이 과정을 15회 반복하며 모델을 30번 호출했고 전체 176초 중 약 87초를 썼습니다.</desc>
+  <defs>
+    <g id="brush">
+      <rect x="-7" y="0" width="14" height="92" rx="7" fill="currentColor"/>
+      <rect x="-5" y="4" width="24" height="23" rx="4" fill="currentColor"/>
+      <path d="M4 8h12M4 15h12M4 22h12" stroke="#fff" stroke-width="3"/>
+      <rect x="-4" y="47" width="8" height="34" rx="4" fill="#fff" opacity=".45"/>
+    </g>
+    <g id="ruler">
+      <rect width="116" height="28" rx="5" fill="#ffc961"/>
+      <path d="M10 0v13m12-13v7m12-7v13m12-13v7m12-7v13m12-13v7m12-7v13m12-13v7m12-7v13" stroke="#9f620b" stroke-width="3"/>
+    </g>
+    <path id="arrow" d="M0 0h29m-10-10 10 10-10 10" stroke="#72849a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="660" height="458" rx="22" fill="#f5f8fb"/>
+  <g fill="#fff" stroke="#dee6ee" stroke-width="2">
+    <rect x="31" y="28" width="164" height="136" rx="18"/>
+    <rect x="465" y="28" width="164" height="136" rx="18"/>
+  </g>
+  <use href="#brush" transform="translate(75 41) scale(1 1.16)" color="#71aaff"/>
+  <rect x="114" y="66" width="54" height="85" rx="13" fill="#daf8ef" stroke="#00a47d" stroke-width="3"/>
+  <use href="#brush" transform="translate(138 74) scale(.9 .76)" color="#00a47d"/>
+  <path d="M149 114l7 37 8-10 10 14 8-6-10-13 13-3Z" fill="#233343" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  <use href="#arrow" x="218" y="96"/>
+  <circle cx="330" cy="96" r="50" fill="#e2eaf3"/>
+  <path d="M330 46a50 50 0 0 1 43.3 75L330 96Z" fill="#6de1bb"/>
+  <path d="M330 63v33l26 15" fill="none" stroke="#28455b" stroke-linecap="round" stroke-width="6"/>
+  <circle cx="330" cy="96" r="6" fill="#28455b"/>
+  <use href="#arrow" x="412" y="96"/>
+  <use href="#ruler" transform="translate(489 55) scale(.63 1)"/>
+  <use href="#ruler" x="489" y="105"/>
+  <path d="M482 66V45h21m88 0h21v21m0 60v21h-21m-88 0h-21v-21" fill="none" stroke="#009975" stroke-width="4" stroke-linecap="round"/>
+  <g text-anchor="middle" font-weight="700" font-size="26">
+    <text x="113" y="205">답 선택</text>
+    <text x="330" y="205">2~3초 대기</text>
+    <text x="547" y="205">다음 화면 캡처</text>
+    <path d="M547 229v14q0 16-16 16H426m-192 0h-105q-16 0-16-16v-14m-10 10 10-10 10 10" fill="none" stroke="#009975" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="249" y="233" width="162" height="52" rx="26" fill="#d2f5e9"/>
+    <text x="330" y="268" fill="#006653">15회 반복</text>
+  </g>
+  <path d="M34 310h592" stroke="#dbe4ec" stroke-width="2"/>
+  <g font-size="24" font-weight="600">
+    <text x="34" y="352">AI 모델 호출 30회</text>
+    <text x="626" y="352" text-anchor="end">약 87초 / 전체 176초</text>
+  </g>
+  <rect x="34" y="375" width="592" height="49" rx="12" fill="#dee6ef"/>
+  <rect x="34" y="375" width="293" height="49" rx="12" fill="#00795f"/>
+  <g text-anchor="middle" font-size="23" font-weight="700">
+    <text x="180" y="408" fill="#fff">반복 구간</text>
+    <text x="476" y="408" fill="#41556b">나머지 구간</text>
+  </g>
+</svg>

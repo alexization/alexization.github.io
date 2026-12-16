@@ -1,8 +1,17 @@
 (() => {
   const monitor = document.querySelector('#bp-monitor');
   if (!monitor) return;
-  // 목표 접속/초, 측정 시나리오의 최종 완료 수 ÷ 60, 전체 HTTP p95(ms)
-  const loads = [[16, 16.0, 17.0], [16, 16.0, 17.4], [16, 16.02, 17.2], [32, 32.0, 13.7], [32, 32.0, 13.7], [32, 32.02, 13.7], [40, 40.02, 12.7], [40, 40.02, 12.8], [40, 40.02, 12.8], [44, 44.0, 12.5], [44, 44.0, 12.6], [44, 44.02, 12.4], [46, 45.1, 314.4], [48, 46.55, 406.6], [48, 48.02, 12.7], [64, 54.28, 1268.9], [96, 52.68, 2604.5], [96, 54.27, 2562.6], [96, 54.97, 2556.0]];
+  // 목표 접속/초별 실행 순서. 최종 완료 건수, 전체 HTTP p95(ms), 앱 평균 점유(개), 평균 대기(건)
+  const loads = [
+    [16, [[960, 17.4, 2.1, 0.01], [961, 17.2, 2.12, 0.0], [960, 17.0, 2.08, 0.0]]],
+    [32, [[1920, 13.7, 3.43, 0.14], [1921, 13.7, 3.39, 0.12], [1920, 13.7, 3.4, 0.15]]],
+    [40, [[2401, 12.7, 3.78, 0.29], [2401, 12.8, 3.84, 0.33], [2401, 12.8, 4.14, 0.53]]],
+    [44, [[2640, 12.5, 4.24, 0.53], [2640, 12.6, 4.31, 0.69], [2641, 12.4, 4.16, 0.53]]],
+    [46, [[2706, 314.4, 5, 117.74]]],
+    [48, [[2881, 12.7, 4.48, 1.03], [2793, 406.6, 5, 160.92]]],
+    [64, [[3257, 1268.9, 5, 553.04]]],
+    [96, [[3256, 2562.6, 5, 1177.42], [3298, 2556.0, 5, 1171.81], [3161, 2604.5, 5, 1178.54]]],
+  ];
   // 1초별 앱·DB CPU(100=한 코어), 앱 점유, DB 실행, 풀 대기 평균, 해당 초에 끝난 HTTP 요청 p95(ms)
   const samples = [[[29.2, 43.8, 4.4, 0.4, 0.8, 12.8],
     [42.0, 40.1, 4.4, 0.4, 0.9, 12.3],
@@ -126,10 +135,6 @@
     [35.0, 48.8, 5.0, 0.3, 199.4, 433.8]]];
 
   const scatter = document.querySelector('#bp-load .bp-plots');
-  const panels = monitor.querySelector('.bp-plots');
-  const slider = monitor.querySelector('input');
-  const buttons = monitor.querySelectorAll('button');
-  let run = 1;
   const blue = '#1676cf', green = '#00876b', purple = '#7952d1', orange = '#cc5318';
 
   function plot(width, height, ticks, times, draw) {
@@ -144,91 +149,126 @@
       ${grid.join('')}${bottom.join('')}${draw(x,y)}</svg>`;
   }
 
-  function drawLoads(width) {
-    const marks = [0,16,32,48,64,80,96].map(n => [n/96,n]);
-    scatter.innerHTML = ['최종 완료 건수 ÷ 60초', '전체 HTTP p95 (ms) · 세로축 10배 간격'].map((title, j) => {
-      const ticks = j ? [10,100,1000,10000] : [0,20,40,60];
-      const scale = n => j ? (Math.log10(n)-1)/3 : n/60;
-      const color = j ? purple : blue;
-      return `<div class="bp-title">${title}<span class="bp-tag">${j ? '목표 100ms 미만' : '목표 부하 48건/초'}</span></div>` +
-        plot(width, 142, ticks.map(n => [scale(n), n]), marks, (x,y) => {
-          const guide = j ? `<path d="M39 ${y(scale(100))}H${x(1)}" stroke="${orange}" stroke-dasharray="4 4"/>` : '';
-          const dots = loads.map(([rate, count, p95]) =>
-            `<circle cx="${x(rate/96)}" cy="${y(scale(j ? p95 : count))}" r="4" stroke="white" fill="${rate === 48 ? orange : color}"><title>초당 ${rate}접속 · ${j ? p95+'ms' : count+'건/초'}</title></circle>`);
-          const labels = j ? [12.7,406.6].map(n =>
-            `<text x="${x(.5)+8}" y="${y(scale(n))-5}" class="bp-callout">${n}ms</text>`).join('') :
-            `<text x="${x(.5)-8}" y="${y(.8)-10}" text-anchor="end" class="bp-callout">48접속</text>`;
-          return guide + `<path d="M${x(.5)} 8v142" stroke="${orange}" stroke-dasharray="3 4"/>` + dots.join('') + labels;
-        });
-    }).join('');
-  }
-
-  const metrics = [
-    ['HTTP 응답 시간', 600, [[5,'p95',purple,'ms']]],
-    ['CPU 사용량', 100, [[0,'앱',blue,'%'],[1,'DB',green,'%']]],
-    ['커넥션 수', 5, [[2,'앱 점유',blue,'개'],[3,'DB 실행',green,'개']]],
-    ['커넥션 대기', 240, [[4,'대기',orange,'건']]]
+  const loadMarks = loads.map(([rate], i) => [(i + .5) / loads.length, rate]);
+  const loadMetrics = [
+    ['최종 완료 건수 ÷ 60초', '건/초', blue, [0,20,40,60], n => n / 60],
+    ['전체 HTTP p95', 'ms', purple, [10,100,1000,10000], n => (Math.log10(n)-1)/3],
+    ['앱이 빌린 커넥션 · 평균', '개', green, [0,1,2,3,4,5], n => n/5],
+    ['커넥션을 기다린 작업 · 평균', '건', '#485a88', [0,300,600,900,1200], n => n/1200]
   ];
-  function drawMonitor(width) {
-    const times = [0,15,30,45,60].map(t => [t/60,t+'초']);
-    panels.innerHTML = metrics.map(([title,max,lines],j) => {
-      const legend = lines.map(([,name,color]) =>
-        `<span style="color:${color}">${name} <b></b></span>`).join('');
-      return `<div class="bp-title"><strong>${title}</strong><div>${legend}</div></div>` +
-        plot(width,84,[0,.5,1].map(n=>[n,n*max]),j===3 ? times : [],(x,y)=>{
-          const curves = lines.map(([key,,color],k) => {
-            const path = samples[run].map((r,i) => x((i+.5)/60)+','+y(r[key]/max)).join(' ');
-            return `<polygon fill="${color}" opacity=".08" points="${x(.5/60)},92 ${path} ${x(59.5/60)},92"/>
-              <polyline stroke="${color}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="${k?'5 3':'none'}" points="${path}"/>`;
-          });
-          const markers = lines.map(([,,color])=>`<circle r="4" fill="${color}" stroke="white" stroke-width="1.5"/>`);
-          const target = j===0 ? `<path d="M39 ${y(1/6)}H${x(1)}" stroke="${orange}" stroke-dasharray="3 4"/><text x="44" y="${y(1/6)-5}" class="bp-callout">100ms</text>` : '';
-          return curves.join('')+target+`<g><path d="M0 8v84" stroke="#677b93" stroke-dasharray="3 3"/>${markers.join('')}</g>`;
+
+  function drawLoads(width) {
+    // 부하별로 같은 폭을 주고, 같은 부하의 실행은 왼쪽부터 시간순으로 나란히 놓는다.
+    const step = Math.min(12, (width - 55) / loads.length / 3.5);
+    scatter.innerHTML = loadMetrics.map(([title, unit, color, ticks, scale], j) => {
+      return `<div class="bp-title">${title} (${unit})<span class="bp-tag">${['부하 종료 후 완료 포함', '세로축 10배 간격 · 목표 100ms 미만', '풀 크기 5개', '대기 중인 작업 수'][j]}</span></div>` +
+        plot(width, 142, ticks.map(n => [scale(n), n]), loadMarks, (x,y) => {
+          const guide = j === 1 ? `<path d="M39 ${y(scale(100))}H${x(1)}" stroke="${orange}" stroke-dasharray="4 4"/>` : '';
+          return guide + loads.map(([rate, runs], i) => {
+            const center = x(loadMarks[i][0]);
+            const highlight = rate === 48 ? `<rect x="${center-step}" y="8" width="${2*step}" height="142" fill="${orange}" opacity=".09"/>` : '';
+            return highlight + runs.map((values, k) => {
+              const value = j === 0 ? +(values[0]/60).toFixed(2) : values[j];
+              const cx = center + (k - (runs.length-1)/2) * step;
+              const cy = y(scale(value));
+              const label = rate === 48 && j === 1 ? `<text x="${cx}" y="${cy-9}" text-anchor="middle" class="bp-callout">${value}ms</text>` : '';
+              return `<circle cx="${cx}" cy="${cy}" r="${Math.min(4,step*.45)}" stroke="white" fill="${rate === 48 ? orange : color}"><title>초당 ${rate}접속 · ${k+1}회차 · ${value}${unit}</title></circle>` + label;
+            }).join('');
+          }).join('');
         });
     }).join('');
-    readTime();
   }
 
-  function readTime() {
-    const i = slider.valueAsNumber;
-    const interval = `${i}~${i+1}초`;
-    monitor.querySelector('label b').textContent = interval;
-    panels.querySelector('strong').textContent = interval + ' HTTP 응답 시간';
-    const left = 39 + (i+.5)/60 * (panels.clientWidth-55);
-    const titles = panels.querySelectorAll('.bp-title');
-    panels.querySelectorAll('svg g').forEach((g,j) => {
-      g.setAttribute('transform',`translate(${left})`);
-      const [,max,lines] = metrics[j];
-      const values = titles[j].querySelectorAll('b');
-      lines.forEach(([key,,,unit],k)=>{
-        const n = samples[run][i][key];
-        values[k].textContent = n + unit;
-        g.children[k+1].setAttribute('cy',92-84*n/max);
+  const connections = ['커넥션 수', 5, [[r=>r[2],'앱 점유',blue,'개'],[r=>r[3],'DB 실행',green,'개']]];
+  const waiting = ['커넥션 대기', 240, [[r=>r[4],'대기',orange,'건']]];
+  setupMonitor(document.querySelector('#bp-intro'), [
+    connections,
+    waiting,
+    ['DB CPU 사용량', 4, [[r=>Number((r[1]/100).toFixed(3)),'DB',green,'코어']]]
+  ]);
+  setupMonitor(monitor, [
+    ['HTTP 응답 시간', 600, [[r=>r[5],'p95',purple,'ms']], 100],
+    ['CPU 사용량', 100, [[r=>r[0],'앱',blue,'%'],[r=>r[1],'DB',green,'%']]],
+    connections,
+    waiting
+  ], 49);
+
+  new ResizeObserver(()=>drawLoads(scatter.clientWidth)).observe(scatter);
+
+  function setupMonitor(monitor, metrics, second = 0) {
+    if (!monitor) return;
+    const panels = monitor.querySelector('.bp-plots');
+    panels.tabIndex = 0;
+    panels.setAttribute('role', 'slider');
+    panels.setAttribute('aria-label', monitor.querySelector('figcaption').textContent);
+    panels.setAttribute('aria-valuemax', '59');
+    const buttons = monitor.querySelectorAll('button');
+    let run = 1;
+
+    function drawMonitor(width) {
+      const times = [0,15,30,45,60].map(t => [t/60,t+'초']);
+      panels.innerHTML = metrics.map(([title,max,lines,targetMs],j) => {
+        const legend = lines.map(([,name,color]) =>
+          `<span style="color:${color}">${name} <b></b></span>`).join('');
+        return `<div class="bp-title"><strong>${title}</strong><div>${legend}</div></div>` +
+          plot(width,84,[0,.5,1].map(n=>[n,n*max]),j===metrics.length-1 ? times : [],(x,y)=>{
+            const curves = lines.map(([value,,color],k) => {
+              const path = samples[run].map((r,i) => x((i+.5)/60)+','+y(value(r)/max)).join(' ');
+              return `<polygon fill="${color}" opacity=".08" points="${x(.5/60)},92 ${path} ${x(59.5/60)},92"/>
+                <polyline stroke="${color}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="${k?'5 3':'none'}" points="${path}"/>`;
+            });
+            const markers = lines.map(([,,color])=>`<circle r="4" fill="${color}" stroke="white" stroke-width="1.5"/>`);
+            const target = targetMs ? `<path d="M39 ${y(targetMs/max)}H${x(1)}" stroke="${orange}" stroke-dasharray="3 4"/><text x="44" y="${y(targetMs/max)-5}" class="bp-callout">${targetMs}ms</text>` : '';
+            return curves.join('')+target+`<g><path d="M0 8v84" stroke="#677b93" stroke-dasharray="3 3"/>${markers.join('')}</g>`;
+          });
+      }).join('');
+      readTime();
+    }
+
+    function readTime(index = second) {
+      second = Math.max(0, Math.min(59, index));
+      const interval = `${second}~${second+1}초`;
+      panels.querySelector('strong').textContent = interval + ' ' + metrics[0][0];
+      const left = 39 + (second+.5)/60 * (panels.clientWidth-55);
+      const titles = panels.querySelectorAll('.bp-title');
+      panels.querySelectorAll('svg g').forEach((g,j) => {
+        g.setAttribute('transform',`translate(${left})`);
+        const [,max,lines] = metrics[j];
+        const values = titles[j].querySelectorAll('b');
+        lines.forEach(([value,,,unit],k)=>{
+          const n = value(samples[run][second]);
+          values[k].textContent = n + unit;
+          g.children[k+1].setAttribute('cy',92-84*n/max);
+        });
       });
-    });
-    slider.setAttribute('aria-valuetext',[interval,...Array.from(titles,el=>el.innerText)].join(', '));
-  }
+      panels.setAttribute('aria-valuenow', second);
+      panels.setAttribute('aria-valuetext', Array.from(titles,el=>el.innerText).join(', '));
+    }
 
-  buttons.forEach((button,j)=>button.onclick=()=>{
-    run = j;
-    buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===run));
-    drawMonitor(panels.clientWidth);
-  });
-  slider.oninput = readTime;
-  panels.onpointerdown = panels.onpointermove = e=>{
-    if (!e.target.closest('svg') || (e.type==='pointermove' && e.pointerType!=='mouse')) return;
-    const offset = e.clientX - panels.getBoundingClientRect().left - 39;
-    slider.value = Math.floor(60 * offset / (panels.clientWidth - 55));
-    readTime();
-  };
-  monitor.querySelectorAll('[hidden]').forEach(el=>el.hidden=false);
-  let lastWidth;
-  new ResizeObserver(()=>{
-    if (panels.clientWidth===lastWidth || panels.clientWidth<60) return;
-    lastWidth = panels.clientWidth;
-    drawLoads(scatter.clientWidth);
-    drawMonitor(lastWidth);
-  }).observe(panels);
+    buttons.forEach((button,j)=>button.onclick=()=>{
+      run = j;
+      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===run));
+      drawMonitor(panels.clientWidth);
+    });
+    panels.onkeydown = e=>{
+      const keys = {ArrowLeft: second-1, ArrowDown: second-1, ArrowRight: second+1, ArrowUp: second+1, Home: 0, End: 59};
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      readTime(keys[e.key]);
+    };
+    panels.onpointerdown = panels.onpointermove = e=>{
+      if (!e.target.closest('svg') || (e.type==='pointermove' && e.pointerType!=='mouse')) return;
+      const offset = e.clientX - panels.getBoundingClientRect().left - 39;
+      readTime(Math.floor(60 * offset / (panels.clientWidth - 55)));
+    };
+    monitor.querySelectorAll('[hidden]').forEach(el=>el.hidden=false);
+    let lastWidth;
+    new ResizeObserver(()=>{
+      if (panels.clientWidth===lastWidth || panels.clientWidth<60) return;
+      lastWidth = panels.clientWidth;
+      drawMonitor(lastWidth);
+    }).observe(panels);
+  }
 
   const results = document.querySelector('#bp-results .bp-plots');
   const trials = [

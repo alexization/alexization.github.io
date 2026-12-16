@@ -1,7 +1,7 @@
 ---
 header:
   teaser: /assets/images/posts/speech-bubble-design-1.webp
-  og_image_alt: "두 말풍선 중 파란 말풍선 하나에 체크 표시가 있다."
+  og_image_alt: "주황색 말풍선 두 개 중 하나만 화면에 나타나고 초록색 체크 표시가 붙어 있다."
 
 title: "칭찬할 일이 두 가지인데, 말풍선은 하나만 보여 줄 수 있다면"
 series: "메인 화면 말풍선"
@@ -31,6 +31,8 @@ published: true
 <link rel="stylesheet" href="/assets/css/speech-bubble-design.css">
 
 <script defer src="/assets/js/speech-bubble-design.js"></script>
+
+![{{ page.header.og_image_alt }}]({{ page.header.teaser }})
 
 ## 지금 어떤 칭찬을 보여 줄까요?
 

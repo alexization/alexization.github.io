@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 394" width="660" height="394" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" letter-spacing="-.6" fill="#19293b" role="img" aria-labelledby="title">
+  <title id="title">완료 안내 확인 예시. 화면에서 여섯 묶음을 모두 풀다가 앞의 다섯 묶음은 서버에 기록하고 마지막 한 묶음만 앱에서 풀도록 변경</title>
+  <rect width="660" height="394" fill="#f7f9fb"/>
+  <defs>
+    <rect id="screen" width="92" height="60" rx="12" fill="#c6f3e7"/>
+    <rect id="prep" width="92" height="60" rx="12" fill="#e2e8ef"/>
+    <g id="numbers" text-anchor="middle" font-size="22" font-weight="600">
+      <text x="46">1~10</text><text x="146">11~20</text><text x="246">21~30</text>
+      <text x="346">31~40</text><text x="446">41~50</text><text x="546">51~60</text>
+    </g>
+  </defs>
+  <g transform="translate(34 0)" font-size="26" font-weight="700">
+    <text y="52">처음 계획 · 60문제 모두 앱에서 풀이</text>
+    <g transform="translate(0 75)">
+      <use href="#screen"/><use href="#screen" x="100"/><use href="#screen" x="200"/><use href="#screen" x="300"/><use href="#screen" x="400"/><use href="#screen" x="500"/>
+      <use href="#numbers" y="38" fill="#006650"/>
+    </g>
+    <path d="M0 172H592" stroke="#dce2e9"/>
+    <text y="227">바꾼 계획 · 마지막 10문제만 앱에서 풀이</text>
+    <g transform="translate(0 250)">
+      <use href="#prep"/><use href="#prep" x="100"/><use href="#prep" x="200"/><use href="#prep" x="300"/><use href="#prep" x="400"/><use href="#screen" x="500"/>
+      <use href="#numbers" y="38"/>
+      <path d="M1 72v8h490v-8" fill="none" stroke="#96a4b6" stroke-width="2"/>
+      <path d="M546 70v12m-6-6 6 6 6-6" fill="none" stroke="#00775e" stroke-width="3"/>
+      <g font-size="22" text-anchor="middle"><text x="246" y="114" fill="#41556b">서버에 정답 기록만 미리 저장</text><text x="546" y="114" fill="#006650">안내 확인</text></g>
+    </g>
+  </g>
+</svg>

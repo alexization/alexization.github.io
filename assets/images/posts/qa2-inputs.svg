@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 448" width="640" height="448" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif"><title id="title">모델에 보내는 한 번의 요청</title><defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M1 1l4 2.5L1 6" fill="none" stroke="#82929a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="640" height="448" rx="24" fill="#f3f6f7" stroke="none" stroke-width="1.5"/>
+<rect x="24" y="23" width="53" height="39" rx="13" fill="#225c4b" stroke="none" stroke-width="1.5"/>
+<text x="50" y="51" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">04</text>
+<text x="94" y="52" font-size="26" font-weight="700" text-anchor="start" fill="#19242c">모델에 보내는 한 번의 요청</text>
+<rect x="22" y="85" width="596" height="84" rx="16" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="36" y="99" width="144" height="56" rx="13" fill="#e6eefb" stroke="none" stroke-width="1.5"/>
+<text x="108.0" y="135.0" font-size="21" font-weight="600" text-anchor="middle" fill="#315988">system</text>
+<text x="203" y="121" font-size="23" font-weight="650" text-anchor="start" fill="#19242c">공통 QA 지침 + 학습 앱의 규칙</text>
+<text x="203" y="151" font-size="20" font-weight="500" text-anchor="start" fill="#526471">무엇을 기준으로 판단할까?</text>
+<rect x="22" y="179" width="596" height="84" rx="16" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="36" y="193" width="144" height="56" rx="13" fill="#e6eefb" stroke="none" stroke-width="1.5"/>
+<text x="108.0" y="229.0" font-size="21" font-weight="600" text-anchor="middle" fill="#315988">tools</text>
+<text x="203" y="215" font-size="23" font-weight="650" text-anchor="start" fill="#19242c">화면 읽기 · 입력 · 클릭 등</text>
+<text x="203" y="245" font-size="20" font-weight="500" text-anchor="start" fill="#526471">어떤 행동을 할 수 있을까?</text>
+<rect x="22" y="273" width="596" height="84" rx="16" fill="#fff" stroke="none" stroke-width="1.5"/>
+<rect x="36" y="287" width="144" height="56" rx="13" fill="#e6eefb" stroke="none" stroke-width="1.5"/>
+<text x="108.0" y="323.0" font-size="21" font-weight="600" text-anchor="middle" fill="#315988">messages</text>
+<text x="203" y="309" font-size="23" font-weight="650" text-anchor="start" fill="#19242c">테스트 계획 + 행동과 관찰 기록</text>
+<text x="203" y="339" font-size="20" font-weight="500" text-anchor="start" fill="#526471">이번에는 어디까지 확인했을까?</text>
+<path d="M320 360v22" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="320" y="421" font-size="24" font-weight="700" text-anchor="middle" fill="#225c4b">모델이 다음 행동을 결정</text>
+</svg>
