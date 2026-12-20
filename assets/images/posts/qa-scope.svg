@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="572" viewBox="0 0 600 520" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" letter-spacing="-.55" fill="#172334">
+  <title id="title">첫 시제품을 쓰면 네 가지 작업을 누가 맡는가</title>
+  <rect width="600" height="520" fill="white"/>
+  <rect x="292" y="16" width="292" height="488" rx="22" fill="#f4f7f9"/>
+  <rect x="292" y="187" width="292" height="106" rx="18" fill="#def8f0"/>
+  <path d="M32 79H568M32 185H270M32 295H270M32 401H568" stroke="#e2e8ed" stroke-width="1.5"/>
+  <g font-size="21" font-weight="600" fill="#52647a">
+    <text x="34" y="55">필요한 작업</text>
+    <text x="318" y="55">첫 시제품을 쓸 때</text>
+  </g>
+  <g fill="none" stroke="#506179" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="49" cy="115" r="7"/><path d="M36 136c0-15 26-15 26 0"/>
+    <rect x="36" y="214" width="26" height="26" rx="7"/><path d="M42 226l5 5 9-10"/>
+    <path d="M37 346c0-28 24 11 24-17" stroke-dasharray="3 5"/>
+    <circle cx="37" cy="347" r="3"/><circle cx="61" cy="326" r="3"/>
+    <rect x="35" y="432" width="28" height="26" rx="5"/><path d="M35 441h28m-21-13v8m14-8v8"/>
+  </g>
+  <g font-size="24" font-weight="700">
+    <text x="82" y="131">로그인 준비</text>
+    <text x="82" y="235">선택형 문제</text>
+    <text x="82" y="344">점선 그리기</text>
+    <text x="82" y="453">오답노트 확인</text>
+    <text x="318" y="131">동료가 계정 입력</text>
+    <text x="318" y="235" fill="#006854">AI가 대신 풀이</text>
+    <text x="318" y="344">동료가 직접 그리기</text>
+    <text x="318" y="453">개발자 도움 필요</text>
+  </g>
+  <g font-size="21" fill="#506179">
+    <text x="82" y="161">계정 확보</text>
+    <text x="82" y="265">보기 클릭</text>
+    <text x="82" y="374">마우스 끌기</text>
+    <text x="82" y="483">지난 날짜로 조정</text>
+    <text x="318" y="161">기존 계정으로 시작</text>
+    <text x="318" y="265" fill="#00745e">두 번에 걸쳐 네 문제</text>
+    <text x="318" y="374">AI는 클릭만 가능</text>
+    <text x="318" y="483">날짜 변경 불가</text>
+  </g>
+  <circle cx="545" cy="239" r="17" fill="#00876d"/>
+  <path d="M538 239l5 5 9-10" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="462" viewBox="0 0 600 420" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" font-size="23" letter-spacing="-.6" fill="#172334">
+  <title id="title">근거가 부족한 통과는 6회 중 5회에서 3회로, 전체 확인은 양쪽 모두 0회</title>
+  <defs>
+    <g id="six">
+      <circle cx="183" r="15"/><circle cx="231" r="15"/><circle cx="279" r="15"/>
+      <circle cx="327" r="15"/><circle cx="375" r="15"/><circle cx="423" r="15"/>
+    </g>
+  </defs>
+  <rect width="600" height="420" fill="white"/>
+  <rect x="14" y="14" width="572" height="188" rx="18" fill="#ffF7ed"/>
+  <rect x="14" y="218" width="572" height="188" rx="18" fill="#f2f6f9"/>
+  <g font-size="25" font-weight="700">
+    <text x="36" y="60" fill="#884706">근거가 부족한데도 ‘통과’로 판정</text>
+    <text x="36" y="264">요청한 항목을 모두 확인</text>
+  </g>
+  <g fill="#435368">
+    <text x="36" y="117">기존 지시</text><text x="36" y="173">한 줄 추가</text>
+    <text x="36" y="321">기존 지시</text><text x="36" y="377">한 줄 추가</text>
+  </g>
+  <g fill="#fff" stroke="#a4b0bf" stroke-width="2">
+    <use href="#six" y="109"/><use href="#six" y="165"/>
+    <use href="#six" y="313"/><use href="#six" y="369"/>
+  </g>
+  <g fill="#b85f11" stroke="#b85f11" stroke-width="2">
+    <circle cx="183" cy="109" r="15"/><circle cx="231" cy="109" r="15"/><circle cx="279" cy="109" r="15"/>
+    <circle cx="327" cy="109" r="15"/><circle cx="375" cy="109" r="15"/>
+    <circle cx="183" cy="165" r="15"/><circle cx="231" cy="165" r="15"/><circle cx="279" cy="165" r="15"/>
+  </g>
+  <g font-size="25" font-weight="700" text-anchor="end">
+    <text x="558" y="117">5 / 6회</text><text x="558" y="173">3 / 6회</text>
+    <text x="558" y="321">0 / 6회</text><text x="558" y="377">0 / 6회</text>
+  </g>
+</svg>

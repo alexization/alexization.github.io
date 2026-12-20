@@ -1,0 +1,12 @@
+@media (max-width: 440px) {
+  .post-content th,
+  .post-content td {
+    min-width: 0;
+    padding: 8px 5px;
+    font-size: 15px;
+  }
+
+  .post-content td:not(:first-child) {
+    white-space: nowrap;
+  }
+}

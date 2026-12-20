@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="612" viewBox="0 0 520 612" role="img" aria-labelledby="title desc" text-anchor="middle" fill="#253448">
+  <title id="title">마지막 묶음을 제출한 쪽이 완료 응답을 받습니다</title>
+  <desc id="desc">10문제씩 6묶음인 모의 과제입니다. 학습 앱이 전부 풀면 과정과 안내를 볼 수 있습니다. 준비 도구가 모두 제출하면 완료 상태만 알 수 있습니다. 앞 다섯 묶음만 준비하고 학습 앱이 마지막 열 문제를 제출하면 앱에서 바로 안내를 확인할 수 있습니다.</desc>
+  <style>
+    text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
+    .head { font-size: 18px; font-weight: 700 }
+    .label { font-weight: 700 }
+    .app { color: #087747; fill: #dcf7eb }
+    .tool { color: #47596e; fill: #e8edf3 }
+    @media (max-width: 460px) {
+      text { font-size: 22px }
+      .head { font-size: 25px }
+    }
+  </style>
+  <defs>
+    <g id="first">
+      <rect width="38" height="42" rx="7"/><rect x="43" width="38" height="42" rx="7"/>
+      <rect x="86" width="38" height="42" rx="7"/><rect x="129" width="38" height="42" rx="7"/>
+      <rect x="172" width="38" height="42" rx="7"/>
+      <g fill="currentColor">
+        <text x="19" y="28">1</text><text x="62" y="28">2</text><text x="105" y="28">3</text>
+        <text x="148" y="28">4</text><text x="191" y="28">5</text>
+      </g>
+    </g>
+    <g id="last">
+      <rect x="216" width="54" height="42" rx="7" fill="currentColor"/>
+      <text class="label" x="243" y="28" fill="white">6</text>
+      <path d="M270 10H370m-8-6 8 6-8 6M370 32H270m8-6-8 6 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <text x="320" y="3" fill="currentColor">제출</text>
+      <text x="324" y="56" fill="currentColor">완료 응답</text>
+      <rect x="372" y="-6" width="106" height="54" rx="8" fill="#f8f9fb" stroke="#c7d1dd"/>
+      <text x="425" y="28" fill="#303b4b">학습 서버</text>
+    </g>
+    <g id="eye" fill="none" stroke="#087747" stroke-width="2.2">
+      <path d="M0 0Q13-18 26 0Q13 18 0 0Z"/><circle cx="13" r="4"/>
+    </g>
+  </defs>
+  <rect width="520" height="612" fill="white"/>
+  <rect x="21" y="17" width="114" height="36" rx="8" fill="#fff4e6"/>
+  <text x="78" y="42" fill="#a84209" class="label">모의 예시</text>
+  <text x="498" y="42" text-anchor="end" fill="#516174">10문제씩 6묶음</text>
+  <path d="M21 62H499M21 241H499M21 420H499" stroke="#e2e8ef"/>
+  <g transform="translate(21 118)">
+    <text y="-20" text-anchor="start" class="head">모두 화면에서 풀이</text>
+    <use href="#first" class="app"/><use href="#last" class="app"/>
+    <path d="M1 47v4h268v-4" fill="none" stroke="#acbacb" stroke-width="1.5"/>
+    <text x="135" y="73" class="label" fill="#087747">학습 앱</text>
+    <use href="#eye" y="100"/>
+    <text x="38" y="107" text-anchor="start">풀이 과정과 완료 안내 확인</text>
+  </g>
+  <g transform="translate(21 297)">
+    <text y="-20" text-anchor="start" class="head">모두 API로 처리</text>
+    <use href="#first" class="tool"/><use href="#last" class="tool"/>
+    <path d="M1 47v4h268v-4" fill="none" stroke="#acbacb" stroke-width="1.5"/>
+    <text x="135" y="73" class="label" fill="#47596e">준비 도구</text>
+    <circle cx="13" cy="100" r="10" stroke="#bc4b08" fill="none" stroke-width="2"/>
+    <path d="M8 100H18" stroke="#bc4b08" stroke-width="2"/>
+    <text x="38" y="107" text-anchor="start">과제 통과 확인<tspan fill="#a84209"> · 완료 안내는 미확인</tspan></text>
+  </g>
+  <g transform="translate(21 476)">
+    <text y="-20" text-anchor="start" class="head">마지막 묶음만 화면에서 풀이</text>
+    <use href="#first" class="tool"/><use href="#last" class="app"/>
+    <path d="M1 47v4h208v-4M217 47v4h52v-4" fill="none" stroke="#acbacb" stroke-width="1.5"/>
+    <text x="105" y="73" class="label" fill="#47596e">준비 도구</text>
+    <text x="235" y="73" class="label" fill="#087747">학습 앱</text>
+    <use href="#eye" y="100"/>
+    <text x="38" y="107" text-anchor="start" class="label" fill="#087747">마지막 답 제출 직후 완료 안내 확인</text>
+  </g>
+</svg>

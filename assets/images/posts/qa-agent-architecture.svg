@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="682" viewBox="0 0 600 620" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" letter-spacing="-.6" font-size="25" font-weight="600" text-anchor="middle" fill="#19293b">
+  <title id="title">QA 서버가 대화 모델과 계획을 정하고 사용자 승인 후 실행 모델과 브라우저 도구를 연결합니다.</title>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#65778b"/></marker>
+  </defs>
+  <rect width="600" height="620" rx="24" fill="#f7f9fb"/>
+  <rect x="22" y="22" width="328" height="576" rx="20" fill="#e7edf3"/>
+  <text x="186" y="66" font-weight="700">QA 서버</text>
+  <text x="475" y="66" fill="#4e6278">Messages API</text>
+  <g fill="white">
+    <rect x="42" y="92" width="288" height="82" rx="15"/>
+    <rect x="42" y="285" width="288" height="82" rx="15"/>
+    <rect x="42" y="426" width="288" height="68" rx="15"/>
+    <rect x="42" y="539" width="288" height="44" rx="12"/>
+  </g>
+  <g fill="#c6f3e7">
+    <rect x="380" y="92" width="192" height="82" rx="15"/>
+    <rect x="380" y="285" width="192" height="82" rx="15"/>
+  </g>
+  <g stroke="#65778b" stroke-width="3" fill="none" marker-end="url(#tip)">
+    <path d="M186 176v28"/><path d="M186 254v25"/><path d="M186 497v35"/>
+    <g marker-start="url(#tip)"><path d="M337 133h36"/><path d="M337 326h36"/><path d="M186 375v43"/><path d="M337 460h36"/></g>
+  </g>
+  <text x="186" y="125">사용자 요청 전달</text>
+  <text x="186" y="156">계획과 변경 범위 표시</text>
+  <text x="476" y="142" fill="#006453">대화 모델</text>
+  <rect x="94" y="208" width="184" height="44" rx="22" fill="#007961"/>
+  <text x="186" y="239" fill="white">사용자 승인</text>
+  <text x="186" y="318">실행 도구 구성</text>
+  <text x="186" y="349">다음 행동 요청</text>
+  <text x="476" y="335" fill="#006453">실행 모델</text>
+  <text x="186" y="469">학습 준비 · 화면 조작</text>
+  <rect x="380" y="406" width="192" height="108" rx="15" fill="#e7edf3"/>
+  <text x="476" y="452">브라우저</text>
+  <text x="476" y="486" fill="#4e6278">학습 앱</text>
+  <text x="186" y="570">판정과 녹화 반환</text>
+</svg>

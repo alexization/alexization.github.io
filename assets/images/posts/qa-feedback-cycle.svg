@@ -1,29 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 364" width="660" height="364" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" letter-spacing="-.6" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="244" viewBox="0 0 560 244" role="img" aria-labelledby="title desc" text-anchor="middle" stroke-linejoin="round">
   <title id="title">동료의 피드백을 다음 개선으로 연결하는 과정</title>
   <desc id="desc">동료가 막힌 곳을 듣고 실행 기록을 확인한 뒤 한 가지를 고치고 같은 업무를 다시 맡겨 봅니다.</desc>
-  <rect width="660" height="364" fill="#f7f9fb"/>
+  <style>
+    text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
+    .head { font-weight: 650; font-size: 16px }
+    @media (max-width: 460px) {
+      text { font-size: 20px }
+      .head { font-size: 20px }
+    }
+  </style>
   <defs>
-    <rect id="card" width="265" height="130" rx="16"/>
-    <path id="arrow" d="M-16 0H16m-9-9 9 9-9 9" fill="none" stroke="#65778d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a2aebc"/></marker>
+    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2ea675"/></marker>
   </defs>
-  <g fill="#e6edf5">
-    <use href="#card" x="32" y="26"/><use href="#card" x="363" y="26"/>
-    <use href="#card" x="363" y="208"/><use href="#card" x="32" y="208" fill="#c6f3e7"/>
-  </g>
-  <use href="#arrow" transform="translate(330 91)"/>
-  <use href="#arrow" transform="translate(495 182) rotate(90)"/>
-  <use href="#arrow" transform="translate(330 273) rotate(180)"/>
-  <use href="#arrow" transform="translate(165 182) rotate(270)"/>
-  <g text-anchor="middle" font-weight="700" font-size="25" fill="#19293b">
-    <text x="165" y="81">1. 동료의 경험 듣기</text>
-    <text x="495" y="81">2. 실행 기록 살펴보기</text>
-    <text x="495" y="263">3. 한 가지 바꾸기</text>
-    <text x="165" y="263" fill="#006650">4. 같은 일 다시 해 보기</text>
-  </g>
-  <g text-anchor="middle" font-size="22" fill="#41556b">
-    <text x="165" y="120">어디서 막혔나요?</text>
-    <text x="495" y="120">왜 멈췄을까?</text>
-    <text x="495" y="302">무엇부터 고칠까?</text>
-    <text x="165" y="302" fill="#006650">이번엔 혼자 끝냈나요?</text>
-  </g>
+  <rect width="560" height="244" fill="white"/>
+  <rect x="20" y="18" width="236" height="78" rx="7" fill="#edf6ff" stroke="#388ff1"/>
+  <text x="138" y="50" fill="#116bc4" class="head">1. 동료의 경험 듣기</text>
+  <text x="138" y="77" fill="#516174">어디서 막혔나요?</text>
+  <path d="M263 57H297" stroke="#a2aebc" stroke-width="1.5" marker-end="url(#gray)"/>
+  <rect x="304" y="18" width="236" height="78" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <text x="422" y="50" fill="#303b4b" class="head">2. 실행 기록 살펴보기</text>
+  <text x="422" y="77" fill="#516174">왜 멈췄을까?</text>
+  <path d="M422 104V140" stroke="#a2aebc" stroke-width="1.5" marker-end="url(#gray)"/>
+  <rect x="304" y="148" width="236" height="78" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <text x="422" y="180" fill="#303b4b" class="head">3. 한 가지 바꾸기</text>
+  <text x="422" y="207" fill="#516174">무엇부터 고칠까?</text>
+  <path d="M297 187H263" stroke="#2ea675" stroke-width="1.5" marker-end="url(#green)"/>
+  <rect x="20" y="148" width="236" height="78" rx="7" fill="#edfaf3" stroke="#2ea675"/>
+  <text x="138" y="180" fill="#087747" class="head">4. 같은 일 다시 해 보기</text>
+  <text x="138" y="207" fill="#516174">이번엔 혼자 끝냈나요?</text>
+  <path d="M138 140V104" stroke="#a2aebc" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#gray)"/>
 </svg>

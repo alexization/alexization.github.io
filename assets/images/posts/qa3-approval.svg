@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="764" viewBox="0 0 520 764" role="img" aria-labelledby="title desc" fill="#253448">
+  <title id="title">실행 A에서 승인한 범위를 지키는 과정</title>
+  <desc id="desc">사용자가 처음 계획으로는 완료 안내를 놓친다고 짚자 대화 모델이 같은 과제의 종료 지점만 바꿉니다. 사용자가 수정안을 승인하면 QA 서버는 그 범위를 보관하고 도구를 제공합니다. 실행 모델은 빈 입력으로 한 번 호출합니다. 서버가 앞 묶음만 저장하고 진도를 확인합니다. 마지막 묶음은 브라우저에서 풀고 학습 앱이 완료 응답을 받으면 실행 모델이 화면에서 안내를 확인합니다.</desc>
+  <style>
+    text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
+    .head { font-size: 18px; font-weight: 700 }
+    .label { font-weight: 700 }
+    .sub { fill: #516174 }
+    .code { font: 600 16px Menlo, monospace; fill: #1165ad }
+    .code .label { font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
+    @media (max-width: 460px) {
+      text { font-size: 21px }
+      .code { font-size: 20px }
+      .head { font-size: 25px }
+    }
+  </style>
+  <defs>
+    <g id="person">
+      <rect width="116" height="44" rx="8" fill="#f6f3ff" stroke="#c2b1ed"/>
+      <text x="58" y="29" text-anchor="middle" class="label" fill="#6746b9">사용자</text>
+    </g>
+    <g id="model">
+      <rect width="116" height="44" rx="8" fill="#edf6ff" stroke="#95c7fc"/>
+      <text x="58" y="29" text-anchor="middle" class="label" fill="#1165ad">실행 모델</text>
+    </g>
+    <g id="server">
+      <rect width="116" height="44" rx="8" fill="#edf1f6" stroke="#acbacb"/>
+      <text x="58" y="29" text-anchor="middle" class="label" fill="#394b61">QA 서버</text>
+    </g>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#94a2b3"/></marker>
+  </defs>
+  <rect width="520" height="764" fill="white"/>
+  <rect x="20" y="17" width="116" height="36" rx="8" fill="#edf6ff"/>
+  <text x="78" y="42" text-anchor="middle" fill="#1165ad" class="label">실행 A</text>
+  <text x="158" y="42" class="head">승인한 범위는 누가 지킬까?</text>
+  <path d="M20 65H500" stroke="#e2e8ef"/>
+  <rect x="8" y="274" width="504" height="270" rx="12" fill="#f7f9fc"/>
+  <g fill="none" stroke="#94a2b3" stroke-width="1.8" marker-end="url(#arrow)">
+    <path d="M78 130V147"/><path d="M78 197V218"/><path d="M78 268V286"/>
+    <path d="M78 336V370"/><path d="M78 420V454"/><path d="M78 504V559"/>
+    <path d="M78 609V627"/><path d="M78 677V695"/>
+  </g>
+  <use href="#person" x="20" y="84"/>
+  <text x="158" y="113">완료 안내를 놓친다고 지적</text>
+  <rect x="20" y="151" width="116" height="44" rx="8" fill="#edf6ff" stroke="#95c7fc"/>
+  <text x="78" y="180" text-anchor="middle" class="label" fill="#1165ad">대화 모델</text>
+  <text x="158" y="165">같은 과제의 종료 지점을 수정</text>
+  <text x="158" y="194" class="code">complete → beforeLastFrame</text>
+  <use href="#person" x="20" y="222"/>
+  <text x="158" y="251" class="label">마지막 묶음 앞에서 멈추도록 승인</text>
+  <use href="#server" x="20" y="290"/>
+  <text x="158" y="304" class="label">과제 선택 조건과 종료 지점 보관</text>
+  <text x="158" y="333" class="sub">이 실행에 준비 도구 제공</text>
+  <use href="#model" x="20" y="374"/>
+  <text x="158" y="388" class="code">math_prepare({})<tspan class="label"> 한 번 호출</tspan></text>
+  <text x="158" y="417" class="sub">승인본을 쓰므로 입력은 빈 객체</text>
+  <use href="#server" x="20" y="458"/>
+  <text x="158" y="472" class="label">이 실행에서 범위 변경·재호출 차단</text>
+  <text x="158" y="501" class="sub">승인한 앞 묶음만 학습 API로 저장</text>
+  <text x="158" y="529" class="sub">묶음마다 호출하고 진도 확인</text>
+  <use href="#model" x="20" y="563"/>
+  <text x="158" y="592">브라우저에서 마지막 묶음 풀이</text>
+  <rect x="20" y="631" width="116" height="44" rx="8" fill="#dcf7eb" stroke="#83cfac"/>
+  <text x="78" y="660" text-anchor="middle" class="label" fill="#087747">학습 앱</text>
+  <text x="158" y="660">마지막 답 제출 후 완료 응답 수신</text>
+  <use href="#model" x="20" y="699"/>
+  <text x="158" y="728" class="label" fill="#087747">실제 화면에서 완료 안내 확인</text>
+</svg>

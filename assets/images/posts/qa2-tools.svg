@@ -1,23 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 462" width="640" height="462" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif"><title id="title">화면을 한 번 읽는 동안</title><defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M1 1l4 2.5L1 6" fill="none" stroke="#82929a" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect x="0" y="0" width="640" height="462" rx="24" fill="#f3f6f7" stroke="none" stroke-width="1.5"/>
-<rect x="24" y="23" width="53" height="39" rx="13" fill="#225c4b" stroke="none" stroke-width="1.5"/>
-<text x="50" y="51" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">02</text>
-<text x="94" y="52" font-size="26" font-weight="700" text-anchor="start" fill="#19242c">화면을 한 번 읽는 동안</text>
-<rect x="21" y="88" width="168" height="56" rx="13" fill="#e6eefb" stroke="none" stroke-width="1.5"/>
-<text x="105.0" y="124.0" font-size="23" font-weight="600" text-anchor="middle" fill="#315988">모델</text>
-<path d="M105 147V426" fill="none" stroke="#cfdae0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8"/>
-<rect x="236" y="88" width="168" height="56" rx="13" fill="#def1e8" stroke="none" stroke-width="1.5"/>
-<text x="320.0" y="124.0" font-size="23" font-weight="600" text-anchor="middle" fill="#225c4b">QA 서버</text>
-<path d="M320 147V426" fill="none" stroke="#cfdae0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8"/>
-<rect x="451" y="88" width="168" height="56" rx="13" fill="#fff" stroke="#cfdae0" stroke-width="1.5"/>
-<text x="535.0" y="124.0" font-size="23" font-weight="600" text-anchor="middle" fill="#19242c">브라우저</text>
-<path d="M535 147V426" fill="none" stroke="#cfdae0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8"/>
-<path d="M105 207H315" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-<text x="212.5" y="192" font-size="22" font-weight="600" text-anchor="middle" fill="#225c4b">look 요청 · t1</text>
-<path d="M320 275H530" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-<text x="427.5" y="260" font-size="22" font-weight="600" text-anchor="middle" fill="#19242c">화면 읽기</text>
-<path d="M535 343H325" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-<text x="427.5" y="328" font-size="22" font-weight="600" text-anchor="middle" fill="#19242c">팝업과 버튼</text>
-<path d="M320 411H110" fill="none" stroke="#82929a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-<text x="212.5" y="396" font-size="22" font-weight="600" text-anchor="middle" fill="#225c4b">관찰 결과 · t1</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="322" viewBox="0 0 560 322" role="img" aria-labelledby="title desc" text-anchor="middle" stroke-linejoin="round">
+  <title id="title">화면을 한 번 읽는 동안</title>
+  <desc id="desc">서버가 look의 run 함수를 찾아 Playwright로 화면을 읽고 같은 요청 ID로 결과를 보낸다.</desc>
+  <style>
+    text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
+    .head { font-weight: 650; font-size: 16px }
+    .note { font-size: 14px }
+    @media (max-width: 460px) {
+      text { font-size: 20px }
+      .head { font-size: 20px }
+      .note { font-size: 19px }
+    }
+  </style>
+  <defs>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#388ff1"/></marker>
+    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a2aebc"/></marker>
+    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2ea675"/></marker>
+  </defs>
+  <rect width="560" height="322" fill="white"/>
+  <path d="M74 56V308" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="13" y="16" width="122" height="40" rx="7" fill="#edf6ff" stroke="#388ff1"/>
+  <text x="74" y="42" fill="#116bc4" class="head">모델</text>
+  <path d="M280 56V308" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="219" y="16" width="122" height="40" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <text x="280" y="42" fill="#303b4b" class="head">QA 서버</text>
+  <path d="M486 56V308" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="425" y="16" width="122" height="40" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <text x="486" y="42" fill="#303b4b" class="head">브라우저</text>
+  <path d="M74 105H280" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="177" y="96" fill="#116bc4">look 요청 · t1</text>
+  <path d="M280 122h34v28h-34" fill="none" stroke="#a2aebc" stroke-width="1.5" marker-end="url(#gray)"/>
+  <text x="326" y="142" fill="#516174" class="note" text-anchor="start">look의 run() 실행</text>
+  <path d="M280 184H486" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="383" y="175" fill="#116bc4">Playwright로 조회</text>
+  <path d="M486 236H280" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="383" y="227" fill="#087747">안내 문구와 버튼</text>
+  <path d="M280 288H74" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="177" y="279" fill="#087747">tool_result · t1</text>
 </svg>

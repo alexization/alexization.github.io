@@ -1,5 +1,8 @@
 # 글 그림의 원본 크기(가로 w, 세로 h). _tools/image-sizes.py가 만듦
 # copy: 사이트에 둔 WebP 사본의 가로들(assets/images/posts/<파일 이름>-<가로>.webp)
+"/assets/images/posts/qa-agent-tool-1.webp": { w: 1672, h: 941 }
+"/assets/images/posts/qa-agent-tool-2.webp": { w: 1672, h: 941 }
+"/assets/images/posts/qa-agent-tool-3.webp": { w: 1672, h: 941 }
 "https://cdn.imgchest.com/files/284059f0f012.png": { w: 2752, h: 1536, copy: [640, 1024, 1600] }
 "https://cdn.imgchest.com/files/4291300b4fb9.png": { w: 2752, h: 1536, copy: [640, 1024, 1600] }
 "https://cdn.imgchest.com/files/4dfac6b76b0f.png": { w: 2752, h: 1536, copy: [640, 1024, 1600] }

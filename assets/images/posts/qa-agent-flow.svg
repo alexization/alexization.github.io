@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="900" viewBox="0 0 640 900" role="img" aria-labelledby="title desc">
+  <title id="title">QA 요청부터 판정과 녹화까지</title>
+  <desc id="desc">QA 서버가 사용자 요청과 대화 이력, 공통 지침, 서비스 정책을 Claude에 보냅니다. 대화 모델은 필요하면 추가 질문을 하고 답변을 받아 테스트 계획을 세웁니다. 사용자가 승인하면 서버는 브라우저와 녹화를 시작하고 승인 범위에 맞춰 도구를 설정합니다. 실행 모델이 브라우저 조작, 화면 관찰, 학습 상태 준비 등을 요청하면 서버는 요청을 검증하고 실행 결과를 다음 호출에 담습니다. 모델이 finish 도구로 판정을 제출하면 반복을 끝냅니다. 서버는 실행 근거 확인과 녹화 파일 생성을 거쳐 판정, 발견 사항, 녹화를 사용자에게 전달합니다.</desc>
+  <style>
+    text { font: 600 19px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; letter-spacing: -.5px; fill: #253449 }
+    .main { font-size: 23px; font-weight: 700; fill: #182537 }
+    .sub { font-size: 18px; font-weight: 500; fill: #52647a }
+    .blue { fill: #1465ce; font-weight: 700; letter-spacing: 0 }
+    .line, .loop, .icon { fill: none; stroke-linecap: round; stroke-linejoin: round }
+    .line { stroke: #788da6; stroke-width: 2.4; marker-end: url(#arrow) }
+    .loop { stroke: #287df0; stroke-width: 3.5; marker-end: url(#tip) }
+    .icon { stroke: currentColor; stroke-width: 2.1 }
+    .node { fill: #fff; stroke: #ced8e4; stroke-width: 1.5 }
+    @media (max-width: 500px) {
+      text { font-size: 22px }
+      .main { font-size: 25px }
+      .sub { font-size: 20px }
+    }
+    @media (max-width: 360px) {
+      .main { font-size: 26px }
+      .sub { font-size: 21px }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" refX="9" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0 11 6 0 12Z" fill="#788da6"/></marker>
+    <marker id="tip" markerUnits="userSpaceOnUse" refX="11" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M0 0 13 7 0 14Z" fill="#287df0"/></marker>
+    <!-- Claude mark: https://github.com/lobehub/lobe-icons/blob/master/packages/static-svg/icons/claude-color.svg -->
+    <g id="claude" transform="scale(1.5)"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></g>
+    <g id="user" class="icon"><circle cx="10" cy="7" r="5"/><path d="M1 24v-2a9 7 0 0 1 18 0v2"/></g>
+    <g id="layers" class="icon"><path d="m0 7 13-6 13 6-13 6zM0 13l13 6 13-6M0 19l13 6 13-6"/></g>
+  </defs>
+  <rect width="640" height="900" fill="white"/>
+  <rect x="12" y="84" width="616" height="719" rx="26" fill="#f6f8fb" stroke="#c9d5e4" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <g text-anchor="middle">
+    <rect x="70" y="12" width="190" height="54" rx="27" fill="#213148"/>
+    <use xlink:href="#user" x="104" y="25" color="white"/>
+    <text x="185" y="47" class="main" style="fill:white">사용자</text>
+    <path class="line" d="M165 66v68"/>
+
+    <rect x="470" y="68" width="133" height="32" rx="16" fill="#fff" stroke="#d6dfeb"/>
+    <text x="536" y="91" class="sub" style="font-weight:700">QA Agent</text>
+    <text x="185" y="115" text-anchor="start" class="sub">QA 요청 · 답변</text>
+    <rect x="51" y="138" width="228" height="72" rx="18" class="node"/>
+    <use xlink:href="#claude" x="85" y="156"/>
+    <text x="190" y="182" class="main">대화 모델</text>
+    <path class="line" stroke-dasharray="5 6" d="M51 174H44Q27 174 27 157V56Q27 39 44 39H65"/>
+    <text x="90" y="115" class="sub">추가 질문</text>
+    <path class="line" d="M388 174H285"/>
+    <text x="337" y="160" class="sub">프롬프트</text>
+    <use xlink:href="#layers" x="402" y="161" color="#677c96"/>
+    <text x="514" y="153" class="sub">공통 지침</text>
+    <text x="514" y="181" class="sub">서비스 정책</text>
+    <text x="514" y="209" class="sub">대화 이력</text>
+
+    <path class="line" d="M165 210v50"/>
+    <text x="185" y="242" text-anchor="start" class="sub">테스트 계획</text>
+    <rect x="66" y="264" width="198" height="48" rx="24" fill="#d6f5e9"/>
+    <g color="#00795c" transform="translate(89 275)">
+      <use xlink:href="#user"/><path class="icon" d="m19 10 4 4 7-8"/>
+    </g>
+    <text x="185" y="295" style="fill:#007257;font-weight:700">사용자 승인</text>
+    <path class="line" d="M165 312v32"/>
+    <rect class="node" x="32" y="348" width="266" height="86" rx="18"/>
+    <g class="icon" color="#3e5570" transform="translate(88 364)">
+      <rect width="30" height="23" rx="4"/><path d="M0 7h30"/>
+      <circle cx="27" cy="21" r="6.5" fill="#f14958" stroke="#fff"/>
+    </g>
+    <text x="190" y="385" class="main">실행 준비</text>
+    <text x="165" y="416" class="sub">허용 도구 설정 · 녹화 시작</text>
+    <path class="line" d="M388 391H304"/>
+    <use xlink:href="#layers" x="402" y="378" color="#677c96"/>
+    <text x="514" y="370" class="sub">승인한 작업 범위</text>
+    <text x="514" y="398" class="sub">실행 지침</text>
+    <text x="514" y="426" class="sub">이전 실행 요약</text>
+
+    <rect x="27" y="458" width="586" height="226" rx="22" fill="#e7f1ff"/>
+    <rect x="443" y="441" width="154" height="34" rx="17" fill="#fff" stroke="#84b6fd"/>
+    <text x="520" y="465" class="blue">Agent Loop</text>
+    <path class="line" d="M165 434v70"/>
+    <rect x="94" y="509" width="142" height="124" rx="22" fill="white" stroke="#84b6fd" stroke-width="2"/>
+    <use xlink:href="#claude" transform="translate(139 527) scale(1.45)"/>
+    <text x="165" y="612" class="main">실행 모델</text>
+    <path class="loop" d="M236 540C276 489 351 489 391 540"/>
+    <text x="316" y="490" class="blue">Tool Use</text>
+    <text x="316" y="540" class="sub">요청 검증</text>
+    <path class="loop" d="M396 602C356 653 281 653 241 602"/>
+    <text x="316" y="611" class="sub">컨텍스트 갱신</text>
+    <text x="316" y="669" class="blue">Tool Result</text>
+    <rect x="396" y="487" width="201" height="179" class="node" rx="17"/>
+    <g class="icon" color="#216cca" transform="translate(437 497)">
+      <rect width="23" height="9" rx="2"/><rect y="13" width="23" height="9" rx="2"/><path d="M5 4.5h1M5 17.5h1"/>
+    </g>
+    <text x="516" y="515" class="blue">QA 서버</text>
+    <path d="M408 529h177" stroke="#e0e8f3"/>
+    <g class="icon" color="#216cca" transform="translate(409 541)">
+      <path d="M0 0 24 10l-10 3-4 11zM14 13l9 10"/>
+      <g transform="translate(0 44)"><path d="M-1 12Q12-7 25 12 12 31-1 12Z"/><circle cx="12" cy="12" r="4"/></g>
+      <g transform="translate(0 88)"><ellipse cx="12" cy="4" rx="11" ry="4"/><path d="M1 4v16a11 4 0 0 0 22 0V4M1 12a11 4 0 0 0 22 0"/></g>
+    </g>
+    <g text-anchor="start">
+      <text x="447" y="560">브라우저 조작</text>
+      <text x="447" y="604">화면 관찰</text>
+      <text x="447" y="648">학습 상태 준비</text>
+    </g>
+
+    <path class="line" d="M165 633v84"/>
+    <text x="185" y="709" text-anchor="start" class="sub">finish · 판정 제출</text>
+    <rect x="41" y="722" width="558" height="62" rx="18" class="node"/>
+    <text x="165" y="761" class="main">결과 처리</text>
+    <path d="M260 737v32" stroke="#ced8e4" stroke-width="1.5"/>
+    <text x="429" y="760" class="sub">실행 근거 확인 · 녹화 파일 생성</text>
+    <path class="line" d="M320 784v48"/>
+    <rect x="159" y="837" width="322" height="50" rx="25" fill="#213148"/>
+    <g class="icon" color="white" transform="translate(186 852)">
+      <rect width="29" height="21" rx="5"/><path d="M12 6l7 4.5-7 4.5Z" fill="white" stroke="none"/>
+    </g>
+    <text x="339" y="870" class="main" style="fill:white">판정 · 발견 사항 · 녹화</text>
+  </g>
+</svg>

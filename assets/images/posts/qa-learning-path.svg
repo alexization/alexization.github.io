@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="352" viewBox="0 0 600 320" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" text-anchor="middle" letter-spacing="-.65">
+  <title id="title">같은 단원에서도 통과하면 다음 단원으로, 추가 학습이 필요하면 다른 학습으로 이어지는 예</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.2" fill="#dfe6e9"/>
+    </pattern>
+    <linearGradient id="cover" x2=".8" y2="1">
+      <stop stop-color="#28c8a3"/><stop offset="1" stop-color="#00755f"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="320" fill="#f8fafb"/>
+  <rect x="160" y="16" width="208" height="288" fill="url(#dots)"/>
+  <g fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M140 160H190C256 160 221 84 289 84H338" stroke="#05987c"/>
+    <path d="M190 160C256 160 221 236 289 236H338" stroke="#8190a5" stroke-dasharray="4 9"/>
+  </g>
+  <circle cx="190" cy="160" r="7" fill="#fff" stroke="#07866d" stroke-width="4"/>
+  <g transform="translate(99 145) rotate(-10)">
+    <rect x="-33" y="-38" width="68" height="82" rx="10" fill="#95dccc" transform="rotate(22)"/>
+    <rect x="-32" y="-39" width="66" height="82" rx="9" fill="white" stroke="#ace6d8" stroke-width="2" transform="rotate(11)"/>
+    <rect x="-34" y="-41" width="66" height="82" rx="9" fill="url(#cover)"/>
+    <path d="M-22-40V40" stroke="#fff" opacity=".32" stroke-width="2"/>
+    <path d="M-10-18H18M-10-9H7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="99" y="235" font-size="24" font-weight="700" fill="#1a2533">같은 단원</text>
+  <circle cx="344" cy="84" r="21" fill="#d2f6eb"/>
+  <circle cx="344" cy="236" r="21" fill="#e5eaf1"/>
+  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M335 84l6 6 12-13" stroke="#007861"/>
+    <path d="M335 236h18m-7-7 7 7-7 7" stroke="#52647c"/>
+  </g>
+  <g text-anchor="start">
+    <text x="386" y="75" fill="#007861" font-size="21" font-weight="600">통과 조건 충족</text>
+    <text x="386" y="111" fill="#152231" font-size="27" font-weight="700">바로 다음 단원</text>
+    <text x="386" y="227" fill="#52647c" font-size="21" font-weight="600">추가 학습 필요</text>
+    <text x="386" y="263" fill="#152231" font-size="27" font-weight="700">다른 학습 먼저</text>
+  </g>
+</svg>

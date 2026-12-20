@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="490" viewBox="0 0 560 490" role="img" aria-labelledby="title desc" text-anchor="middle">
+  <title id="title">화면을 열기 전에 계획을 만드는 두 가지 입력</title>
+  <desc id="desc">서버가 서비스 설명과 질문 기준을 시스템 프롬프트에 넣고 동료의 두 답변을 대화록으로 전달한다. 대화 모델이 로그인 시도, 실패 안내 확인, 팝업을 닫은 뒤 화면 확인을 계획한다.</desc>
+  <style>
+    text { font: 500 16px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; fill: #303b4b }
+    .head { font-weight: 650; font-size: 17px }
+    .rule { fill: #6746b9 }
+    .answer { fill: #116bc4 }
+    .plan { fill: #087747 }
+    @media (max-width: 460px) {
+      text, .head { font-size: 21px }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#94a2b3"/></marker>
+  </defs>
+  <rect width="560" height="490" fill="white"/>
+  <rect x="14" y="16" width="256" height="154" rx="8" fill="#f6f3ff" stroke="#9981de"/>
+  <rect x="290" y="16" width="256" height="154" rx="8" fill="#edf6ff" stroke="#388ff1"/>
+  <g transform="translate(142 0)">
+    <text y="49" class="head rule">시스템 프롬프트</text>
+    <text y="85">회원 번호 8자리와</text>
+    <text y="111">이름으로 로그인</text>
+    <text y="146" class="rule">결과가 달라질 때 질문</text>
+  </g>
+  <g transform="translate(418 0)">
+    <text y="49" class="head answer">대화록 속 동료의 답변</text>
+    <text y="85">미등록 회원에게 뜨는</text>
+    <text y="111">실패 안내를 봐 주세요.</text>
+    <text y="146" class="answer">닫은 뒤 화면도요.</text>
+  </g>
+  <g fill="none" stroke="#94a2b3" stroke-width="1.6">
+    <path d="M142 170V194H418V170"/>
+    <path d="M280 194V216" marker-end="url(#arrow)"/>
+    <path d="M280 266V297" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="190" y="218" width="180" height="48" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <text x="280" y="249" class="head">대화 모델</text>
+  <rect x="32" y="299" width="496" height="175" rx="8" fill="#edfaf3" stroke="#2ea675"/>
+  <text x="280" y="334" class="head plan">동료에게 제안할 테스트 계획</text>
+  <g text-anchor="start" transform="translate(60 0)">
+    <text y="374">1. 전달받은 회원 번호와 이름으로 로그인 시도</text>
+    <text y="411">2. 실패 안내의 제목과 본문 확인</text>
+    <text y="448" class="head plan">3. 팝업을 닫아도 로그인 화면에 남는지 확인</text>
+  </g>
+</svg>

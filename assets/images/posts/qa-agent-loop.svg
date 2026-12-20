@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="726" viewBox="0 0 600 660" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" letter-spacing="-.6" font-size="24" text-anchor="middle" fill="#19293b">
+  <title id="title">실행 모델이 클릭과 대기를 요청하고 결과를 받은 다음 화면 촬영을 요청해 완료 안내를 확인하는 두 차례의 반복</title>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#62768d"/></marker>
+    <marker id="green" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#007960"/></marker>
+  </defs>
+  <rect width="600" height="660" rx="24" fill="#f7f9fb"/>
+  <rect x="24" y="396" width="552" height="238" rx="18" fill="#e2f7f0"/>
+  <path d="M96 81v541M300 81v541M504 81v541" stroke="#b9c7d2" stroke-width="2" stroke-dasharray="6 6"/>
+  <g font-weight="700" font-size="25">
+    <rect x="16" y="22" width="160" height="60" rx="14" fill="#c6f3e7"/>
+    <rect x="220" y="22" width="160" height="60" rx="14" fill="#34475d"/>
+    <rect x="424" y="22" width="160" height="60" rx="14" fill="#e2e8ef"/>
+    <text x="96" y="61" fill="#006453">실행 모델</text>
+    <text x="300" y="61" fill="white">QA 서버</text>
+    <text x="504" y="61">브라우저</text>
+  </g>
+  <g stroke="#62768d" stroke-width="3" marker-end="url(#tip)">
+    <path d="M96 149h201"/><path d="M300 204h201"/><path d="M300 259h201"/><path d="M504 314H303"/><path d="M300 369H99"/>
+  </g>
+  <text x="198" y="135" font-weight="700">클릭과 대기 요청</text>
+  <text x="402" y="191">① 좌표 클릭</text>
+  <text x="402" y="246">② 대기</text>
+  <text x="402" y="301">동작 완료</text>
+  <text x="198" y="356">도구 결과 두 건</text>
+  <g stroke="#007960" stroke-width="3" marker-end="url(#green)">
+    <path d="M96 452h201"/><path d="M300 507h201"/><path d="M504 562H303"/><path d="M300 617H99"/>
+  </g>
+  <g fill="#006453">
+    <text x="198" y="439" font-weight="700">화면 촬영 요청</text>
+    <text x="402" y="494">화면 캡처</text>
+    <text x="402" y="549">이미지 반환</text>
+    <text x="198" y="604" font-weight="700">안내가 담긴 화면</text>
+  </g>
+</svg>

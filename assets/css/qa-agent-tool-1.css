@@ -1,0 +1,80 @@
+.qa1 {
+  container-type: inline-size;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background: white;
+  color: #343a40;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.post-content .qa1 figcaption, .qa1-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+.post-content .qa1 figcaption {
+  margin: 0;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+.qa1 button {
+  width: 34px;
+  height: 34px;
+  margin: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f5;
+  color: #495057;
+  font: 20px/1 system-ui;
+  cursor: pointer;
+}
+.qa1 button:hover { background: #e7f5ff; color: #1864ab; }
+.qa1-row { margin: 20px 0 8px; }
+.qa1-row span, .qa1-key { font-size: 13px; color: #495057; }
+.qa1-row .qa1-error { color: #c92a2a; font-weight: 600; }
+.qa1-row .qa1-start { color: #1864ab; font-weight: 600; }
+.qa1-track {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: clamp(4px, 1.4cqi, 10px);
+}
+.qa1-track span {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(2px, .65cqi, 5px);
+  padding: clamp(4px, 1.5cqi, 12px) 12%;
+  border-radius: 6px;
+  background: #f1f3f5;
+}
+.qa1-track i, .qa1-key i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ced4da;
+}
+.qa1-track .qa1-solved { background: #e7f5ff; }
+.qa1-track .qa1-saved { background: #e2f7ec; }
+.qa1-solved i, .qa1-track .qa1-answer, .qa1-key .qa1-blue { background: #1c7ed6; }
+.qa1-saved i, .qa1-key .qa1-green { background: #168354; border-radius: 20%; }
+.qa1-track .qa1-current { outline: 2px solid #1971c2; outline-offset: -1px; }
+.qa1-current i:first-child { background: white; box-shadow: 0 0 0 2px #1971c2; }
+.qa1-key {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 20px;
+  text-align: center;
+}
+.qa1-key i { display: inline-block; width: 9px; margin-right: 5px; }
+@container (max-width: 380px) {
+  .post-content .qa1 figcaption { font-size: 15px; }
+  .qa1-row, .qa1-key { font-size: 13px; }
+  .qa1-track span { padding: 8px 11%; }
+  .qa1-current i:first-child { box-shadow: 0 0 0 1.5px #1971c2; }
+}

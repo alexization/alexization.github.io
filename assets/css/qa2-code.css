@@ -1,0 +1,10 @@
+@media (max-width: 720px) {
+  .post-content div.highlighter-rouge { width: 100%; }
+  .post-content .code-lines { display: none; }
+  .js .post-content div.highlighter-rouge div.highlight { padding-left: 0; }
+  .post-content div.highlighter-rouge pre {
+    padding-inline: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

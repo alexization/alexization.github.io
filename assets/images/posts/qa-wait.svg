@@ -1,29 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" viewBox="0 0 600 400" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, sans-serif" text-anchor="middle" letter-spacing="-.6" font-size="23" fill="#172334">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="292" viewBox="0 0 560 292" role="img" aria-labelledby="title desc" text-anchor="middle" stroke-linejoin="round">
   <title id="title">기획자와 연구원이 동시에 요청한 계정을 한 명의 개발자가 준비하는 예</title>
-  <rect width="600" height="400" fill="white"/>
-  <g fill="#f2f5f8">
-    <rect x="18" y="16" width="274" height="97" rx="18"/>
-    <rect x="308" y="16" width="274" height="97" rx="18"/>
-  </g>
-  <g fill="#52647a" font-size="21" font-weight="600">
-    <text x="155" y="52">기획자</text><text x="445" y="52">연구원</text>
-  </g>
-  <g font-weight="700">
-    <text x="155" y="87">단원 완료 직전 계정</text>
-    <text x="445" y="87">오답이 쌓인 계정</text>
-  </g>
-  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M155 114v9q0 16 16 16h258q16 0 16-16v-9M300 139v24m-7-7 7 7 7-7" stroke="#8392a5"/>
-    <path d="M300 248v30H171q-16 0-16 16v10m-7-7 7 7 7-7" stroke="#00866e"/>
-    <path d="M300 278h129q16 0 16 16v10m-7-7 7 7 7-7" stroke="#ad651b" stroke-dasharray="5 6"/>
-  </g>
-  <rect x="102" y="169" width="396" height="82" rx="19" fill="#203646"/>
-  <text x="300" y="202" fill="#fff" font-weight="700">백엔드 개발자 1명</text>
-  <text x="300" y="232" fill="#deebf3" font-size="21">한 번에 한 계정씩 준비</text>
-  <rect x="18" y="311" width="274" height="72" rx="18" fill="#def8f0"/>
-  <rect x="308" y="311" width="274" height="72" rx="18" fill="#fff2df"/>
-  <g font-weight="700">
-    <text x="155" y="355" fill="#006854">기획자는 QA 시작</text>
-    <text x="445" y="355" fill="#8e4b0e">연구원은 대기 중</text>
-  </g>
+  <desc id="desc">개발자가 한 번에 한 계정씩 준비하므로 기획자가 QA를 시작할 때 연구원은 아직 기다립니다.</desc>
+  <style>
+    text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
+    .head { font-weight: 650; font-size: 16px }
+    @media (max-width: 460px) {
+      text { font-size: 20px }
+      .head { font-size: 20px }
+    }
+  </style>
+  <defs>
+    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a2aebc"/></marker>
+    <marker id="violet" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#9981de"/></marker>
+    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2ea675"/></marker>
+  </defs>
+  <rect width="560" height="292" fill="white"/>
+  <text x="144" y="33" fill="#303b4b" class="head">기획자</text>
+  <text x="416" y="33" fill="#303b4b" class="head">연구원</text>
+  <rect x="34" y="48" width="220" height="40" rx="7" fill="#edf6ff" stroke="#388ff1"/>
+  <rect x="306" y="48" width="220" height="40" rx="7" fill="#edf6ff" stroke="#388ff1"/>
+  <text x="144" y="74" fill="#116bc4" class="head">단원 완료 직전 계정</text>
+  <text x="416" y="74" fill="#116bc4" class="head">오답이 쌓인 계정</text>
+  <path d="M144 88V106H416V88M280 106V125" fill="none" stroke="#a2aebc" stroke-width="1.5" marker-end="url(#gray)"/>
+  <rect x="150" y="126" width="260" height="68" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <text x="280" y="153" fill="#303b4b" class="head">백엔드 개발자 1명</text>
+  <text x="280" y="179" fill="#516174">한 번에 한 계정씩 준비</text>
+  <path d="M280 194V212" stroke="#a2aebc" stroke-width="1.5"/>
+  <path d="M280 212H144V231" fill="none" stroke="#2ea675" stroke-width="1.5" marker-end="url(#green)"/>
+  <path d="M280 212H416V231" fill="none" stroke="#9981de" stroke-width="1.5" marker-end="url(#violet)"/>
+  <rect x="34" y="232" width="220" height="40" rx="7" fill="#edfaf3" stroke="#2ea675"/>
+  <rect x="306" y="232" width="220" height="40" rx="7" fill="#f6f3ff" stroke="#9981de"/>
+  <text x="144" y="258" fill="#087747" class="head">기획자는 QA 시작</text>
+  <text x="416" y="258" fill="#6746b9" class="head">연구원은 대기 중</text>
 </svg>
