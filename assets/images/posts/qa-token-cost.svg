@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="660" height="376" viewBox="0 0 600 342" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="25" letter-spacing="-.6" fill="#19293b">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="319" viewBox="0 0 600 342" role="img" aria-labelledby="title" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="18" letter-spacing="-.6" fill="#343a40">
 <title id="title">전체 입력 토큰과 추정 비용에서 대화와 실행이 차지한 비중</title>
-<rect width="600" height="342" rx="24" fill="#f5f8fa"/>
-<text x="32" y="49" font-weight="700" fill="#19293b" text-anchor="start">전체 입력 토큰</text>
-<rect x="32" y="72" width="536" height="38" rx="9" fill="#007960"/>
-<path d="M41 72h44.064v38H41q-9 0 -9 -9v-20q0 -9 9 -9" fill="#526984"/>
-<text x="32" y="153" font-weight="700" fill="#526984" text-anchor="start">대화  9.9%</text>
-<text x="568" y="153" font-weight="700" fill="#007960" text-anchor="end">실행  90.1%</text>
-<text x="32" y="211" font-weight="700" fill="#19293b" text-anchor="start">전체 추정 비용</text>
-<rect x="32" y="234" width="536" height="38" rx="9" fill="#007960"/>
-<path d="M41 234h477.152v38H41q-9 0 -9 -9v-20q0 -9 9 -9" fill="#526984"/>
-<text x="32" y="315" font-weight="700" fill="#526984" text-anchor="start">대화  90.7%</text>
-<text x="568" y="315" font-weight="700" fill="#007960" text-anchor="end">실행  9.3%</text>
+<style>@media (max-width: 480px) { text { font-size: 25px } }</style>
+<rect width="600" height="342" rx="24" fill="white"/>
+<text x="32" y="49" font-weight="700" fill="#343a40" text-anchor="start">전체 입력 토큰</text>
+<rect x="32" y="72" width="536" height="38" rx="9" fill="#087f5b"/>
+<path d="M41 72h44.064v38H41q-9 0 -9 -9v-20q0 -9 9 -9" fill="#1864ab"/>
+<text x="32" y="153" font-weight="700" fill="#1864ab" text-anchor="start">대화  9.9%</text>
+<text x="568" y="153" font-weight="700" fill="#087f5b" text-anchor="end">실행  90.1%</text>
+<text x="32" y="211" font-weight="700" fill="#343a40" text-anchor="start">전체 추정 비용</text>
+<rect x="32" y="234" width="536" height="38" rx="9" fill="#087f5b"/>
+<path d="M41 234h477.152v38H41q-9 0 -9 -9v-20q0 -9 9 -9" fill="#1864ab"/>
+<text x="32" y="315" font-weight="700" fill="#1864ab" text-anchor="start">대화  90.7%</text>
+<text x="568" y="315" font-weight="700" fill="#087f5b" text-anchor="end">실행  9.3%</text>
 </svg>

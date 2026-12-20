@@ -5,32 +5,32 @@
     text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
     .head { font-weight: 650; font-size: 16px }
     .note { font-size: 14px }
-    @media (max-width: 460px) {
+    @media (max-width: 490px) {
       text { font-size: 20px }
       .head { font-size: 20px }
       .note { font-size: 19px }
     }
   </style>
   <defs>
-    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a2aebc"/></marker>
+    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#868e96"/></marker>
   </defs>
   <rect width="560" height="250" fill="white"/>
-  <rect x="24.5" y="28" width="125" height="40" rx="7" fill="#f6f3ff" stroke="#9981de"/>
-  <text x="87" y="54" fill="#6746b9" class="head">system</text>
-  <text x="173" y="46" fill="#303b4b" text-anchor="start">공통 QA 지침과 앱 규칙</text>
-  <text x="173" y="70" fill="#516174" class="note" text-anchor="start">무엇을 기준으로 판단할까?</text>
-  <rect x="24.5" y="104" width="125" height="40" rx="7" fill="#edf6ff" stroke="#388ff1"/>
-  <text x="87" y="130" fill="#116bc4" class="head">tools</text>
-  <text x="173" y="122" fill="#303b4b" text-anchor="start">화면 읽기 · 입력 · 클릭</text>
-  <text x="173" y="146" fill="#516174" class="note" text-anchor="start">어떤 행동을 할 수 있을까?</text>
-  <rect x="24.5" y="180" width="125" height="40" rx="7" fill="#edfaf3" stroke="#2ea675"/>
-  <text x="87" y="206" fill="#087747" class="head">messages</text>
-  <text x="173" y="198" fill="#303b4b" text-anchor="start">테스트 계획 · 행동과 관찰</text>
-  <text x="173" y="222" fill="#516174" class="note" text-anchor="start">어디까지 확인했을까?</text>
-  <path d="M412 47H424V201H412" fill="none" stroke="#a2aebc" stroke-width="1.1"/>
-  <path d="M424 124H449" fill="none" stroke="#a2aebc" stroke-width="1.5" marker-end="url(#gray)"/>
-  <rect x="450" y="74" width="96" height="100" rx="7" fill="#edf6ff" stroke="#388ff1"/>
-  <text x="498" y="105" fill="#116bc4" class="head">실행 모델</text>
-  <text x="498" y="131" fill="#116bc4">다음 행동</text>
-  <text x="498" y="154" fill="#116bc4">결정</text>
+  <rect x="24.5" y="28" width="125" height="40" rx="7" fill="#f1f3f5" stroke="#868e96"/>
+  <text x="87" y="54" fill="#495057" class="head">system</text>
+  <text x="173" y="46" fill="#343a40" text-anchor="start">공통 QA 지침과 앱 규칙</text>
+  <text x="173" y="70" fill="#495057" class="note" text-anchor="start">무엇을 기준으로 판단할까?</text>
+  <rect x="24.5" y="104" width="125" height="40" rx="7" fill="#e7f5ff" stroke="#228be6"/>
+  <text x="87" y="130" fill="#1864ab" class="head">tools</text>
+  <text x="173" y="122" fill="#343a40" text-anchor="start">화면 읽기 · 입력 · 클릭</text>
+  <text x="173" y="146" fill="#495057" class="note" text-anchor="start">어떤 행동을 할 수 있을까?</text>
+  <rect x="24.5" y="180" width="125" height="40" rx="7" fill="#e6fcf5" stroke="#12b886"/>
+  <text x="87" y="206" fill="#087f5b" class="head">messages</text>
+  <text x="173" y="198" fill="#343a40" text-anchor="start">테스트 계획 · 행동과 관찰</text>
+  <text x="173" y="222" fill="#495057" class="note" text-anchor="start">어디까지 확인했을까?</text>
+  <path d="M412 47H424V201H412" fill="none" stroke="#868e96" stroke-width="1.1"/>
+  <path d="M424 124H449" fill="none" stroke="#868e96" stroke-width="1.5" marker-end="url(#gray)"/>
+  <rect x="450" y="74" width="96" height="100" rx="7" fill="#e7f5ff" stroke="#228be6"/>
+  <text x="498" y="105" fill="#1864ab" class="head">실행 모델</text>
+  <text x="498" y="131" fill="#1864ab">다음 행동</text>
+  <text x="498" y="154" fill="#1864ab">결정</text>
 </svg>

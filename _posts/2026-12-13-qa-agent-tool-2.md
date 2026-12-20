@@ -29,6 +29,8 @@ published: true
 ---
 
 <link rel="stylesheet" href="/assets/css/qa2-code.css">
+<link rel="stylesheet" href="/assets/css/qa2-figures.css">
+<script defer src="/assets/js/qa2-popup.js"></script>
 
 ![{{ page.header.og_image_alt }}]({{ page.header.teaser }})
 
@@ -46,7 +48,7 @@ Claude Code에 “이 테스트가 왜 깨지는지 찾아서 고쳐 줘”라�
 
 이렇게 모델이 도구를 쓰고 그 결과를 바탕으로 다음 행동을 정하는 시스템을 **AI 에이전트**라고 합니다. Anthropic은 도구를 실행하고 모델이 다음 판단에 쓸 정보를 관리하는 부분을 **에이전트 하네스(Agent Harness)**라고 부릅니다.
 
-![Claude Code에서는 하네스가 도구 실행과 결과 전달을 반복한다. 도구 없이 Messages API를 한 번 호출하면 요청과 응답 한 쌍으로 끝난다.](/assets/images/posts/qa2-harness.svg)
+![Claude Code에서는 하네스가 도구 실행과 결과 전달을 반복한다. 도구 없이 Messages API를 한 번 호출하면 요청과 응답 한 쌍으로 끝난다.](/assets/images/posts/qa2-harness.svg "도구가 있을 때와 없을 때의 차이")
 
 Claude Code의 동작 원리를 QA에 적용해 보니 서버에서 풀어야 할 문제가 두 가지였습니다. **모델이 요청한 동작을 브라우저에서 어떻게 실행할까? 그 결과 중 무엇을 다음 요청에 담아야 모델이 테스트를 이어 갈 수 있을까?**
 
@@ -127,7 +129,7 @@ aria = await this.page.locator('body').ariaSnapshot({ timeout: 5000 })
 
 모델이 한 번에 여러 도구를 요청해도 어떤 요청의 결과인지 알 수 있도록, 서버는 요청의 `id`를 결과의 `tool_use_id`에 그대로 넣습니다. 이 예시에서는 둘 다 `t1`입니다.
 
-![모델이 look을 요청하면 QA 서버가 이름으로 도구를 찾아 run 함수를 실행합니다. 서버는 Playwright로 읽은 화면 정보를 요청 ID가 같은 tool_result에 담아 모델에 보냅니다.](/assets/images/posts/qa2-tools.svg)
+![모델이 look을 요청하면 QA 서버가 이름으로 도구를 찾아 run 함수를 실행합니다. 서버는 Playwright로 읽은 화면 정보를 요청 ID가 같은 tool_result에 담아 모델에 보냅니다.](/assets/images/posts/qa2-tools.svg "모델이 요청한 화면 정보가 돌아오기까지")
 
 실패 안내를 읽었으니 이제 ‘확인’을 누를 차례입니다. 이때 모델에 어떤 결과를 돌려줘야 두 번째 조건까지 확인할 수 있을까요?
 
@@ -137,13 +139,38 @@ aria = await this.page.locator('body').ariaSnapshot({ timeout: 5000 })
 
 그런데 ‘확인’ 버튼을 클릭하는 데 성공했다면 팝업도 정상적으로 닫혔다고 판단해도 될까요?
 
-정상이라면 ‘확인’을 누르면 팝업이 사라지고 로그인 화면만 남습니다. 그런데 버튼을 눌러도 팝업이 닫히지 않는 버그가 있다고 가정해 보겠습니다. 브라우저는 버튼을 클릭했지만 로그인 입력칸 위에는 여전히 ‘로그인 실패’ 팝업이 떠 있습니다.
+정상이라면 ‘확인’을 누르면 팝업이 사라지고 로그인 화면만 남습니다. 그런데 버튼을 눌러도 버그가 있는 경우가 있다고 가정해 보겠습니다. 브라우저는 버튼을 클릭했지만 로그인 입력칸 위에는 여전히 ‘로그인 실패’ 팝업이 떠 있습니다.
 
 `click`은 클릭 결과와 현재 URL, 새로 발견한 오류를 돌려줍니다. 두 경우 모두 페이지를 이동하지 않아 URL은 같습니다. 별다른 오류도 감지되지 않았다면 `click`의 결과만으로는 두 상황을 구분할 수 없습니다.
 
+<figure class="qa2-popup" markdown="0">
+  <figcaption>‘확인’을 누르면 팝업이 닫힐까?</figcaption>
+  <div class="qa2-pair" aria-hidden="true">
+    <div>
+      <b>정상 동작</b>
+      <div class="qa2-screen">
+        <span>회원 번호</span><span>이름</span><b>로그인</b>
+        <div class="qa2-dialog"><div>로그인 실패<b>확인</b></div></div>
+      </div>
+    </div>
+    <div>
+      <b>버그가 있는 경우</b>
+      <div class="qa2-screen">
+        <span>회원 번호</span><span>이름</span><b>로그인</b>
+        <div class="qa2-dialog"><div>로그인 실패<b>확인</b></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="qa2-click"><b>click</b> 두 화면 모두 클릭 완료 · URL 동일 · 오류 감지 안 됨</div>
+  <div class="qa2-pair qa2-look">
+    <span><b>look</b> 팝업이 닫히고 로그인 화면만 남음</span>
+    <span><b>look</b> 로그인 화면 위에 팝업이 남음</span>
+  </div>
+</figure>
+
 그래서 이 예시에서는 모델이 클릭 결과를 받은 뒤 `look`을 다시 요청합니다. 두 번째 화면에서 확인할 건 팝업이 사라졌는지, 로그인 입력칸은 여전히 보이는지입니다.
 
-![모델은 look 결과에서 실패 안내와 확인 버튼을 보고 click을 요청합니다. QA 서버가 클릭 완료를 알리면 모델은 다시 look을 요청합니다. 팝업이 사라지고 로그인 입력칸이 남은 것을 확인한 모델이 finish로 통과 판정을 제출하면 서버가 실행을 끝냅니다.](/assets/images/posts/qa2-loop.svg)
+![모델은 look 결과에서 실패 안내와 확인 버튼을 보고 click을 요청합니다. QA 서버가 클릭 완료를 알리면 모델은 다시 look을 요청합니다. 팝업이 사라지고 로그인 입력칸이 남은 것을 확인한 모델이 finish로 통과 판정을 제출하면 서버가 실행을 끝냅니다.](/assets/images/posts/qa2-loop.svg "실패 안내를 읽고 통과 판정을 내리기까지")
 
 모델은 관찰한 결과를 바탕으로 다음 행동을 고르고, 서버는 그 행동을 실행해 결과를 돌려줍니다. 이 과정을 반복하는 구조를 [에이전트 루프(Agent Loop)](https://www.anthropic.com/engineering/building-effective-agents)라고 합니다.
 
@@ -236,6 +263,16 @@ for (let turn = 0; turn < settings.maxTurns; turn++) {
 
 예를 들어 `click`과 `look`을 한꺼번에 요청했다면 모델은 두 결과를 다음 호출에서 함께 봅니다. 앞의 그림처럼 클릭 결과를 보고 나서 화면을 다시 읽기로 결정하려면 두 요청이 서로 다른 응답에 들어가야 합니다.
 
+<figure class="qa2-calls" markdown="0">
+  <figcaption>모델은 언제 도구 결과를 볼까?</figcaption>
+  <div class="qa2-case">한 응답에서 두 도구를 함께 요청</div>
+  <div class="qa2-track"><b>호출 1</b><span>click</span><span>look</span><b>호출 2</b></div>
+  <div class="qa2-note">두 번째 호출에서 클릭 결과와 화면을 함께 봅니다.</div>
+  <div class="qa2-case">클릭 결과를 본 뒤 화면 조회를 요청</div>
+  <div class="qa2-track"><b>호출 1</b><span>click</span><b>호출 2</b><span>look</span><b>호출 3</b></div>
+  <div class="qa2-note">두 번째 호출에서 클릭 결과를 보고, 세 번째 호출에서 화면을 봅니다.</div>
+</figure>
+
 모델이 `finish`로 판정과 요약을 제출하면 서버는 `ctx.result`에 결과를 저장합니다. 해당 응답의 도구들을 순서대로 처리하고 나면 `if (ctx.result) return`에서 반복을 끝냅니다.
 
 첫 시제품에서는 도구 요청 없이 설명만 돌아오면 호출 기회가 남아 있는 동안 `finish`를 요청하도록 다시 안내했습니다. 마지막 응답도 설명뿐이면 서버는 판정을 ‘부분’으로 기록했습니다. 판정 없이 화면 조작을 반복해 호출 한도(기본 60회)를 소진하면 오류로 종료했습니다.
@@ -304,7 +341,7 @@ function toolsFor(service: ServiceId) {
 }
 ```
 
-![실행 모델에 보내는 요청에는 공통 QA 규칙과 서비스 지식, 도구 정의, 테스트 계획과 관찰 기록이 들어갑니다.](/assets/images/posts/qa2-inputs.svg)
+![실행 모델에 보내는 요청에는 공통 QA 규칙과 서비스 지식, 도구 정의, 테스트 계획과 관찰 기록이 들어갑니다.](/assets/images/posts/qa2-inputs.svg "실행 모델이 다음 행동을 고를 때 받는 정보")
 
 테스트에 필요한 정보를 언제 받을지도 구분했습니다. 예를 들어 다른 서비스에서는 휴대폰 인증 단계에 이르러야 인증번호를 받을 수 있습니다. 이때는 실행을 잠시 멈췄다가 동료가 번호를 입력하면 같은 브라우저에서 테스트를 이어 가도록 했습니다.
 
@@ -376,7 +413,7 @@ const response = await client.messages.create({
 
 첫 호출에서 모델이 읽는 대화록에는 요청 한 줄만 있습니다. 같은 대화에서 이미 테스트를 마쳤다면 서버가 판정과 요약, 발견 사항도 덧붙였습니다. 그래야 “아까 확인하지 못한 것만 다시 봐 주세요”라는 요청도 이해할 수 있습니다.
 
-![대화 모델은 시스템 지시에서 로그인에 필요한 정보를, 대화록에서 실패 안내와 닫은 뒤의 화면을 확인하라는 조건을 받아 세 단계의 계획을 만듭니다.](/assets/images/posts/qa2-plan-inputs.svg)
+![대화 모델은 시스템 지시에서 로그인에 필요한 정보를, 대화록에서 실패 안내와 닫은 뒤의 화면을 확인하라는 조건을 받아 세 단계의 계획을 만듭니다.](/assets/images/posts/qa2-plan-inputs.svg "두 번째 답변으로 달라진 테스트 계획")
 
 대화 모델에는 계획을 쓸 때 실행할 단계와 확인할 항목, 기대 결과를 적도록 지시했습니다. 첫 답변만 있었다면 로그인 시도와 실패 안내 확인으로 끝낼 수도 있었습니다. 두 번째 답변 덕분에 **‘확인’을 누른 뒤 팝업만 닫히고 로그인 화면에 그대로 남는지 확인한다**는 세 번째 단계가 생겼습니다.
 
@@ -444,7 +481,7 @@ const system = addition
 
 그래서 첫 버전에서는 `start`가 와도 **새 계획이나 수정본은 먼저 카드로 보여 주도록** 했습니다. 이때 서버는 지원하는 서비스와 비어 있지 않은 시나리오가 있어야 계획으로 받아들였습니다.
 
-![대화 모델이 start를 보내도 유효한 새 계획은 승인 대기 상태로 둡니다. 새 계획이 없으면 마지막으로 승인을 기다리던 계획이 있을 때만 실행합니다.](/assets/images/posts/qa2-approval.svg)
+![대화 모델이 start를 보내도 유효한 새 계획은 승인 대기 상태로 둡니다. 새 계획이 없으면 마지막으로 승인을 기다리던 계획이 있을 때만 실행합니다.](/assets/images/posts/qa2-approval.svg "첫 버전에서 서버가 start를 처리하는 순서")
 
 아래는 대화 모델의 응답 `d`를 처리하는 코드입니다. `valid`는 위의 두 조건을 검사한 값입니다. `start`와 함께 마지막 대기 계획의 시나리오가 그대로 오면 수정한 내용이 없으므로 `d.scenario`를 `null`로 바꾼 뒤 이 분기로 들어갑니다.
 
@@ -494,7 +531,7 @@ const messages = [
 
 이전 결과를 참고해 새 계획을 세워도 브라우저는 빈 탭에서 시작합니다. 팝업을 닫은 뒤의 화면만 다시 확인하려 해도 로그인을 다시 시도해 팝업부터 띄워야 합니다.
 
-![대화를 이어 갈 때는 대화록, 한 실행 안에서는 행동과 관찰의 쌍, 새로 실행할 때는 이전 결과 요약과 새 계획을 전달한다.](/assets/images/posts/qa2-context.svg)
+![대화를 이어 갈 때는 대화록, 한 실행 안에서는 행동과 관찰의 쌍, 새로 실행할 때는 이전 결과 요약과 새 계획을 전달한다.](/assets/images/posts/qa2-context.svg "상황에 따라 모델에 전달하는 기록")
 
 첫 버전은 같은 대화에서 실행 대기 중인 건을 제외하고 최근 세 건까지 `prior`에 담았습니다. 시나리오와 판정, 건당 최대 1,500자의 요약을 남겼고, 판정이나 요약이 없으면 각각 실행 상태와 오류를 대신 썼습니다. 모델에 보내는 메시지를 간추리면 이렇습니다.
 
@@ -537,7 +574,7 @@ const messages = [
 | 출력 18,330토큰 | 출력 43,679토큰 |
 | 추정 비용 $0.636 | 추정 비용 $0.065 |
 
-![실행 모델이 전체 입력 토큰의 90.1%를 썼지만 대화 모델이 전체 추정 비용의 90.7%를 차지했습니다.](/assets/images/posts/qa-token-cost.svg)
+![실행 모델이 전체 입력 토큰의 90.1%를 썼지만 대화 모델이 전체 추정 비용의 90.7%를 차지했습니다.](/assets/images/posts/qa-token-cost.svg "대화와 실행이 각각 차지한 비중")
 
 **입력의 90%를 실행에서 썼는데, 추정 비용의 91%는 대화에서 나왔습니다.** 당시 일반 입력 100만 토큰당 단가는 Sonnet이 2달러, Haiku가 0.10달러였습니다. 출력 단가도 각각 10달러와 0.50달러였습니다.
 
@@ -549,13 +586,16 @@ const messages = [
 
 로그인 테스트에서는 팝업을 닫기 전과 후의 화면이 모두 필요했습니다. 그렇다면 필요한 기록을 계속 보내면서도 반복되는 입력의 비용을 줄일 수 있을까요?
 
-첫 요청에는 도구 정의와 시스템 지시, 계획을 담습니다. 그다음부터는 앞서 보낸 내용 뒤에 모델의 응답과 도구 결과를 붙입니다. 팝업이 뜬 시점부터 앞부분을 ‘기존 기록’으로 줄여 보면 다음과 같습니다.
+첫 요청에는 도구 정의와 시스템 지시, 계획을 담습니다. 그다음부터는 앞서 보낸 내용 뒤에 모델의 응답과 도구 결과를 붙입니다. 아래 그림에서는 팝업이 뜰 때까지의 입력을 ‘기존 기록’으로 줄이고, 이후 도구 요청과 결과를 한 쌍씩 묶었습니다.
 
-```text
-① 기존 기록
-② 기존 기록 + 화면 읽기 요청과 결과
-③ 기존 기록 + 화면 읽기 요청과 결과 + 클릭 요청과 결과
-```
+<figure class="qa2-cache" markdown="0">
+  <figcaption>매번 보내는 기록 중 어디까지 같을까?</figcaption>
+  <div class="qa2-key"><span>캐시에서 읽기</span><span>새로 쓰기</span></div>
+  <div class="qa2-row"><b>요청 1</b><span>기존 기록</span></div>
+  <div class="qa2-row"><b>요청 2</b><span>기존 기록</span><span>화면 읽기</span></div>
+  <div class="qa2-row"><b>요청 3</b><span>기존 기록</span><span>화면 읽기</span><span>클릭</span></div>
+  <div class="qa2-note">매번 앞부분이 캐시에 남아 있다면 세 번째 요청에서는 앞의 두 칸을 캐시에서 읽고, 클릭 요청과 결과만 새로 씁니다.</div>
+</figure>
 
 [프롬프트 캐싱](https://platform.claude.com/docs/ko/build-with-claude/prompt-caching)은 입력의 앞부분이 같으면 저장해 둔 내용을 다시 읽어 처리하는 기능입니다. 3장의 실행 요청에 `cache_control: { type: 'ephemeral' }`을 넣은 이유입니다. 캐시를 쓰더라도 서버는 매번 필요한 기록을 보냅니다. 새 요청에서 빠뜨린 팝업 문구를 캐시가 찾아 주지는 않습니다.
 
@@ -571,7 +611,7 @@ const messages = [
 
 5장에서 예로 든 이 요청을 채팅창에 입력한 순간부터 테스트 결과와 녹화 영상을 받기까지 어떤 일이 일어날까요?
 
-![계획 승인 후 QA 서버는 실행 모델이 요청한 브라우저 도구를 실행하고, 요청과 결과를 기록해 모델을 다시 호출한다. 모델이 판정을 제출하면 루프를 끝내고 결과와 녹화를 돌려준다.](/assets/images/posts/qa2-platform.svg)
+![계획 승인 후 QA 서버는 실행 모델이 요청한 브라우저 도구를 실행하고, 요청과 결과를 기록해 모델을 다시 호출한다. 모델이 판정을 제출하면 루프를 끝내고 결과와 녹화를 돌려준다.](/assets/images/posts/qa2-platform.svg "동료의 요청부터 결과와 녹화까지")
 
 ### 에이전트는 의도한 대로 동작했을까?
 

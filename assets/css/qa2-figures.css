@@ -1,0 +1,185 @@
+.post-content figure, .post-content .table-scroll {
+  color: #343a40;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.post-content figure {
+  container-type: inline-size;
+  padding: clamp(12px, 3vw, 20px);
+}
+.post-content figure img { outline: none; }
+.post-content figure:has(img[src$=".svg"]) {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-inline: 0;
+  padding-bottom: 8px;
+}
+.post-content figure img[src$=".svg"] { width: min(100%, 600px); }
+.post-content figure:has(img[src$=".svg"]) figcaption {
+  padding-inline: clamp(12px, 3vw, 20px);
+}
+.post-content figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  text-align: left;
+  text-wrap: balance;
+  color: #212529;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.post-content figure img[src$=".png"] + figcaption, .qa2-note {
+  margin: 10px 0 0;
+  color: #495057;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.post-content table { font-size: 14px; }
+.post-content :is(th, td) { border: 0; padding: 10px 14px; }
+.post-content th { background: #f8f9fa; }
+.post-content td { border-top: 1px solid #e9ecef; }
+
+/* 같은 클릭을 두 화면에서 동시에 실행한다. */
+.qa2-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(8px, 3cqi, 24px);
+  text-align: center;
+}
+.qa2-screen {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 24px 0;
+  margin-top: 10px;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 13px;
+  overflow: hidden;
+}
+.qa2-screen span, .qa2-screen b {
+  width: min(80%, 180px);
+  padding: 5px 8px;
+  border-radius: 4px;
+}
+.qa2-screen span {
+  text-align: left;
+  color: #495057;
+  border: 1px solid #dee2e6;
+}
+.qa2-screen b { color: white; background: #1864ab; }
+.qa2-dialog {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(33 37 41 / 25%);
+}
+.qa2-dialog div {
+  width: min(86%, 195px);
+  padding: 24px 8px;
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 3px 12px rgb(33 37 41 / 12%);
+  font-weight: 700;
+}
+.qa2-dialog b { display: block; margin: 18px auto 0; }
+.qa2-pair > :first-child .qa2-dialog { opacity: 0; }
+.qa2-click { margin: 16px 0 10px; text-align: center; text-wrap: balance; }
+.qa2-click b, .qa2-look b { margin-right: 4px; font-family: var(--font-mono); }
+.qa2-look span {
+  padding: 8px;
+  border-radius: 5px;
+  background: #e6fcf5;
+  color: #087354;
+}
+.qa2-look span + span { background: #fff5f5; color: #c92a2a; }
+.qa2-popup button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f5;
+  color: #495057;
+  font: 20px/1 system-ui;
+  cursor: pointer;
+}
+.qa2-popup button:hover { color: #1864ab; background: #e7f5ff; }
+.qa2-playing .qa2-dialog b { animation: qa2-tap 1.6s both; }
+.qa2-playing .qa2-pair > :first-child .qa2-dialog { animation: qa2-close .25s 1.55s both; }
+.qa2-playing .qa2-click { animation: qa2-show .3s 1.6s both; }
+.qa2-playing .qa2-look { animation: qa2-show .4s 3.2s both; }
+.qa2-popup.qa2-paused * { animation-play-state: paused; }
+@keyframes qa2-tap {
+  0%, 70%, 100% { transform: scale(1); }
+  85% { transform: scale(.91); box-shadow: 0 0 0 6px #a5d8ff; }
+}
+@keyframes qa2-close { from { opacity: 1; } to { opacity: 0; } }
+@keyframes qa2-show { from { opacity: 0; } to { opacity: 1; } }
+
+/* 파란 칸은 모델을 호출하는 시점, 회색 칸은 도구를 실행하는 순서다. */
+.qa2-case { font-weight: 600; }
+.qa2-note + .qa2-case { margin-top: 22px; }
+.qa2-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(6px, 3cqi, 22px);
+  margin-top: 8px;
+  text-align: center;
+}
+.qa2-track > * {
+  position: relative;
+  padding: 8px 0;
+  border-radius: 5px;
+  background: #f1f3f5;
+  font-family: var(--font-mono);
+}
+.qa2-track > * + *::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: clamp(6px, 3cqi, 22px);
+  border-top: 1px solid #adb5bd;
+}
+.post-content .qa2-track b { background: #e7f5ff; color: #1864ab; font-family: inherit; }
+.qa2-key { display: flex; gap: 16px; margin-bottom: 14px; font-size: 13px; }
+.qa2-key span::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: #1864ab;
+}
+.qa2-row {
+  display: grid;
+  grid-template-columns: auto repeat(3, 1fr);
+  gap: 4px;
+  align-items: center;
+  margin-top: 6px;
+  text-align: center;
+}
+.qa2-row b { width: 3.4em; text-align: left; }
+.qa2-row span { padding: 8px 0; border-radius: 4px; background: #1864ab; color: white; }
+.qa2-row span:not(:last-child), .qa2-key span:first-child::before {
+  background: repeating-linear-gradient(-45deg, #e7f5ff 0 4px, #d0ebff 4px 6px);
+  color: #164a7c;
+}
+@container (max-width: 410px) {
+  .post-content figure figcaption { font-size: 15px; }
+  .qa2-pair, .qa2-click, .qa2-track, .qa2-row { font-size: 13px; }
+  .qa2-look span { text-wrap: balance; }
+  .qa2-look b { display: block; margin-right: 0; }
+}

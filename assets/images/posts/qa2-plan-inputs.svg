@@ -2,21 +2,21 @@
   <title id="title">화면을 열기 전에 계획을 만드는 두 가지 입력</title>
   <desc id="desc">서버가 서비스 설명과 질문 기준을 시스템 프롬프트에 넣고 동료의 두 답변을 대화록으로 전달한다. 대화 모델이 로그인 시도, 실패 안내 확인, 팝업을 닫은 뒤 화면 확인을 계획한다.</desc>
   <style>
-    text { font: 500 16px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; fill: #303b4b }
+    text { font: 500 16px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; fill: #343a40 }
     .head { font-weight: 650; font-size: 17px }
-    .rule { fill: #6746b9 }
-    .answer { fill: #116bc4 }
-    .plan { fill: #087747 }
-    @media (max-width: 460px) {
+    .rule { fill: #495057 }
+    .answer { fill: #1864ab }
+    .plan { fill: #087f5b }
+    @media (max-width: 490px) {
       text, .head { font-size: 21px }
     }
   </style>
   <defs>
-    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#94a2b3"/></marker>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#adb5bd"/></marker>
   </defs>
   <rect width="560" height="490" fill="white"/>
-  <rect x="14" y="16" width="256" height="154" rx="8" fill="#f6f3ff" stroke="#9981de"/>
-  <rect x="290" y="16" width="256" height="154" rx="8" fill="#edf6ff" stroke="#388ff1"/>
+  <rect x="14" y="16" width="256" height="154" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+  <rect x="290" y="16" width="256" height="154" rx="8" fill="#e7f5ff" stroke="#228be6"/>
   <g transform="translate(142 0)">
     <text y="49" class="head rule">시스템 프롬프트</text>
     <text y="85">회원 번호 8자리와</text>
@@ -29,14 +29,14 @@
     <text y="111">실패 안내를 봐 주세요.</text>
     <text y="146" class="answer">닫은 뒤 화면도요.</text>
   </g>
-  <g fill="none" stroke="#94a2b3" stroke-width="1.6">
+  <g fill="none" stroke="#adb5bd" stroke-width="1.6">
     <path d="M142 170V194H418V170"/>
     <path d="M280 194V216" marker-end="url(#arrow)"/>
     <path d="M280 266V297" marker-end="url(#arrow)"/>
   </g>
-  <rect x="190" y="218" width="180" height="48" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
+  <rect x="190" y="218" width="180" height="48" rx="7" fill="#f8f9fa" stroke="#adb5bd"/>
   <text x="280" y="249" class="head">대화 모델</text>
-  <rect x="32" y="299" width="496" height="175" rx="8" fill="#edfaf3" stroke="#2ea675"/>
+  <rect x="32" y="299" width="496" height="175" rx="8" fill="#e6fcf5" stroke="#12b886"/>
   <text x="280" y="334" class="head plan">동료에게 제안할 테스트 계획</text>
   <g text-anchor="start" transform="translate(60 0)">
     <text y="374">1. 전달받은 회원 번호와 이름으로 로그인 시도</text>

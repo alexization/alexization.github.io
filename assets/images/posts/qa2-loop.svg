@@ -5,60 +5,60 @@
     text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
     .head { font-weight: 650; font-size: 16px }
     .note { font-size: 14px }
-    @media (max-width: 460px) {
+    @media (max-width: 490px) {
       text { font-size: 20px }
       .head { font-size: 20px }
       .note { font-size: 19px }
     }
   </style>
   <defs>
-    <marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#388ff1"/></marker>
-    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2ea675"/></marker>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#228be6"/></marker>
+    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#12b886"/></marker>
   </defs>
   <rect width="560" height="789" fill="white"/>
-  <path d="M74 56V707" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
-  <rect x="13" y="16" width="122" height="40" rx="7" fill="#edf6ff" stroke="#388ff1"/>
-  <text x="74" y="42" fill="#116bc4" class="head">모델</text>
-  <path d="M280 56V707" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
-  <rect x="219" y="16" width="122" height="40" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
-  <text x="280" y="42" fill="#303b4b" class="head">QA 서버</text>
-  <path d="M486 56V579" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
-  <rect x="425" y="16" width="122" height="40" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
-  <text x="486" y="42" fill="#303b4b" class="head">브라우저</text>
-  <path d="M74 100H280" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="177" y="91" fill="#116bc4">① look 요청</text>
-  <path d="M280 126H486" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="383" y="117" fill="#116bc4">화면 조회</text>
-  <path d="M486 166H280" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="383" y="157" fill="#087747">안내 문구와 버튼</text>
-  <path d="M280 192H74" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="177" y="183" fill="#087747">실패 안내와 ‘확인’</text>
-  <path d="M74 203l8 9H464q6 0 6 6v24q0 6-6 6H56q-6 0-6-6v-24q0-6 6-6h10Z" fill="#f1f6fd" stroke="#c6dbf6"/>
-  <text x="260" y="236" fill="#303b4b" class="note">실패 안내가 떴으니 ‘확인’을 누르자.</text>
-  <path d="M74 291H280" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="177" y="282" fill="#116bc4">② click 요청</text>
-  <path d="M280 317H486" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="383" y="308" fill="#116bc4">‘확인’ 클릭</text>
-  <path d="M486 357H280" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="383" y="348" fill="#087747">클릭 완료</text>
-  <path d="M280 383H74" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="177" y="374" fill="#087747">클릭 완료</text>
-  <path d="M74 394l8 9H464q6 0 6 6v24q0 6-6 6H56q-6 0-6-6v-24q0-6 6-6h10Z" fill="#f1f6fd" stroke="#c6dbf6"/>
-  <text x="260" y="427" fill="#303b4b" class="note">클릭은 됐어. 팝업이 닫혔는지 다시 보자.</text>
-  <path d="M74 482H280" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="177" y="473" fill="#116bc4">③ look 요청</text>
-  <path d="M280 508H486" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="383" y="499" fill="#116bc4">화면 재조회</text>
-  <path d="M486 548H280" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="383" y="539" fill="#087747">로그인 화면</text>
-  <path d="M280 574H74" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="177" y="565" fill="#087747">입력칸 · 팝업 없음</text>
-  <path d="M74 585l8 9H464q6 0 6 6v24q0 6-6 6H56q-6 0-6-6v-24q0-6 6-6h10Z" fill="#f1f6fd" stroke="#c6dbf6"/>
-  <text x="260" y="618" fill="#303b4b" class="note">팝업만 닫히고 로그인 화면은 남았어. 통과!</text>
-  <path d="M74 677H280" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="177" y="668" fill="#116bc4">finish(pass)</text>
-  <path d="M280 677V701" fill="none" stroke="#2ea675" stroke-width="1.5" marker-end="url(#green)"/>
-  <rect x="166" y="702" width="228" height="38" rx="7" fill="#edfaf3" stroke="#2ea675"/>
-  <text x="280" y="727" fill="#087747" class="head">판정 저장 후 실행 종료</text>
-  <text x="280" y="770" fill="#516174" class="note">말풍선은 모델의 판단을 설명하기 위한 예시입니다.</text>
+  <path d="M74 56V707" fill="none" stroke="#ced4da" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="13" y="16" width="122" height="40" rx="7" fill="#e7f5ff" stroke="#228be6"/>
+  <text x="74" y="42" fill="#1864ab" class="head">모델</text>
+  <path d="M280 56V707" fill="none" stroke="#ced4da" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="219" y="16" width="122" height="40" rx="7" fill="#f8f9fa" stroke="#adb5bd"/>
+  <text x="280" y="42" fill="#343a40" class="head">QA 서버</text>
+  <path d="M486 56V579" fill="none" stroke="#ced4da" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="425" y="16" width="122" height="40" rx="7" fill="#f8f9fa" stroke="#adb5bd"/>
+  <text x="486" y="42" fill="#343a40" class="head">브라우저</text>
+  <path d="M74 100H280" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="177" y="91" fill="#1864ab">① look 요청</text>
+  <path d="M280 126H486" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="383" y="117" fill="#1864ab">화면 조회</text>
+  <path d="M486 166H280" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="383" y="157" fill="#087f5b">안내 문구와 버튼</text>
+  <path d="M280 192H74" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="177" y="183" fill="#087f5b">실패 안내와 ‘확인’</text>
+  <path d="M74 203l8 9H464q6 0 6 6v24q0 6-6 6H56q-6 0-6-6v-24q0-6 6-6h10Z" fill="#f1f3f5" stroke="#dee2e6"/>
+  <text x="260" y="236" fill="#343a40" class="note">실패 안내가 떴으니 ‘확인’을 누르자.</text>
+  <path d="M74 291H280" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="177" y="282" fill="#1864ab">② click 요청</text>
+  <path d="M280 317H486" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="383" y="308" fill="#1864ab">‘확인’ 클릭</text>
+  <path d="M486 357H280" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="383" y="348" fill="#087f5b">클릭 완료</text>
+  <path d="M280 383H74" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="177" y="374" fill="#087f5b">클릭 완료</text>
+  <path d="M74 394l8 9H464q6 0 6 6v24q0 6-6 6H56q-6 0-6-6v-24q0-6 6-6h10Z" fill="#f1f3f5" stroke="#dee2e6"/>
+  <text x="260" y="427" fill="#343a40" class="note">클릭은 됐어. 팝업이 닫혔는지 다시 보자.</text>
+  <path d="M74 482H280" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="177" y="473" fill="#1864ab">③ look 요청</text>
+  <path d="M280 508H486" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="383" y="499" fill="#1864ab">화면 재조회</text>
+  <path d="M486 548H280" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="383" y="539" fill="#087f5b">로그인 화면</text>
+  <path d="M280 574H74" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="177" y="565" fill="#087f5b">입력칸 · 팝업 없음</text>
+  <path d="M74 585l8 9H464q6 0 6 6v24q0 6-6 6H56q-6 0-6-6v-24q0-6 6-6h10Z" fill="#f1f3f5" stroke="#dee2e6"/>
+  <text x="260" y="618" fill="#343a40" class="note">팝업만 닫히고 로그인 화면은 남았어. 통과!</text>
+  <path d="M74 677H280" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="177" y="668" fill="#1864ab">finish(pass)</text>
+  <path d="M280 677V701" fill="none" stroke="#12b886" stroke-width="1.5" marker-end="url(#green)"/>
+  <rect x="166" y="702" width="228" height="38" rx="7" fill="#e6fcf5" stroke="#12b886"/>
+  <text x="280" y="727" fill="#087f5b" class="head">판정 저장 후 실행 종료</text>
+  <text x="280" y="770" fill="#495057" class="note">말풍선은 모델의 판단을 설명하기 위한 예시입니다.</text>
 </svg>

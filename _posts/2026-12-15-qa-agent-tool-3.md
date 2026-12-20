@@ -23,12 +23,13 @@ toc_sticky: true
 
 permalink: /ai/qa-agent-tool-3/
 date: 2026-12-15
-last_modified_at: 2026-12-19
+last_modified_at: 2026-12-20
 
 published: true
 ---
 
 <link rel="stylesheet" href="/assets/css/qa3-timeline.css">
+<script defer src="/assets/js/qa3-figures.js"></script>
 
 ![{{ page.header.og_image_alt }}]({{ page.header.teaser }})
 
@@ -107,7 +108,29 @@ published: true
 
 화면에는 문제가 하나씩 나오지만, 앱이 풀이 기록을 저장하는 시점은 한 묶음을 다 풀었을 때입니다. 열 문제씩 여섯 묶음으로 구성한 모의 과제를 예로 들어 보겠습니다.
 
-![모의 과제에서 여섯 묶음을 모두 앱에서 풀면 풀이 과정과 완료 안내를 볼 수 있습니다. 준비 도구가 모두 제출하면 도구가 완료 응답을 받아 앱의 안내는 확인할 수 없습니다. 앞 다섯 묶음만 준비하면 학습 앱이 마지막 묶음을 제출하고 완료 응답을 받습니다.](/assets/images/posts/qa3-submission.svg "마지막 묶음을 제출한 쪽이 완료 응답을 받습니다.")
+<figure class="qa3" markdown="0">
+  <figcaption>마지막 묶음은 어디서부터 이어 풀 수 있을까?</figcaption>
+  <div class="qa3-context">모의 과제 · 앞 5묶음은 저장했고, 마지막 묶음은 51~60번입니다.</div>
+  <div class="qa3-compare">
+    <div>
+      <b>한 문제만 남기려면</b>
+      <div class="qa3-label">51~59번 풀이 기록이 필요</div>
+      <div class="qa3-tiles qa3-nine" aria-hidden="true">{% for n in (51..60) %}<span style="--i:{{ forloop.index0 }}">{{ n }}</span>{% endfor %}</div>
+      <div class="qa3-next">학습창 다시 열기</div>
+      <div class="qa3-tiles" aria-hidden="true">{% for n in (51..60) %}<span>{{ n }}</span>{% endfor %}</div>
+      <strong>일부 유형은 60번부터 이어 풀 수 없음</strong>
+    </div>
+    <div>
+      <b>한 묶음을 남기면</b>
+      <div class="qa3-label">50번까지 API로 저장</div>
+      <div class="qa3-tiles" aria-hidden="true">{% for n in (51..60) %}<span>{{ n }}</span>{% endfor %}</div>
+      <div class="qa3-next">학습창 다시 열기</div>
+      <div class="qa3-tiles qa3-ten" aria-hidden="true">{% for n in (51..60) %}<span style="--i:{{ forloop.index0 }}">{{ n }}</span>{% endfor %}</div>
+      <strong>앱에서 51~60번을 풀고 제출</strong>
+    </div>
+  </div>
+  <div class="qa3-note">마지막 묶음까지 API로 제출하면 준비 도구가 완료 응답을 받습니다. 앱이 직접 제출해야 완료 안내가 뜨는지 볼 수 있습니다.</div>
+</figure>
 
 과제 목록에 ‘완료’라고 표시돼도 마지막 답을 낸 직후 안내가 뜨지 않는 버그는 남아 있을 수 있습니다. 그 순간을 확인하려면 앱이 직접 마지막 묶음을 제출하고 완료 응답을 받아야 합니다.
 
@@ -137,6 +160,30 @@ published: true
 
 준비 도구의 재호출만 막으면 모델이 브라우저에서 같은 답을 다시 제출할 수 있습니다. 그래서 QA 서버는 **도구 재호출과 브라우저 클릭을 모두 차단**하고, 이 실행은 부분 완료로만 끝낼 수 있게 했습니다.
 
+<figure class="qa3" markdown="0">
+  <figcaption>저장은 됐는데 응답이 끊긴다면?</figcaption>
+  <div class="qa3-context">학습 서버가 저장을 마쳐도 QA 서버는 그 결과를 모를 수 있습니다.</div>
+  <div class="qa3-compare">
+    <div>
+      <b>바로 재시도한다면 · 가정</b>
+      <div class="qa3-actors"><span>QA 서버</span><span>학습 서버</span></div>
+      <div class="qa3-send">저장 요청</div>
+      <div class="qa3-lost">응답 유실</div>
+      <div class="qa3-send qa3-retry">같은 답 재제출</div>
+      <strong>중복 제출 위험</strong>
+    </div>
+    <div>
+      <b>재제출 차단 · 실제 구현</b>
+      <div class="qa3-actors"><span>QA 서버</span><span>학습 서버</span></div>
+      <div class="qa3-send">pending 기록 후 저장 요청</div>
+      <div class="qa3-lost">응답 유실</div>
+      <div class="qa3-stop">도구 재호출과 클릭 차단</div>
+      <strong>pending 유지 · 부분 완료</strong>
+    </div>
+  </div>
+  <div class="qa3-note">같은 실행에서는 준비 도구로도, 브라우저에서도 같은 답을 다시 제출할 수 없습니다.</div>
+</figure>
+
 첫 저장 응답을 끊은 모의 테스트에서 모델이 준비 도구를 다시 요청했지만 서버가 거부했습니다. 저장 요청은 한 번만 나갔고 결과는 부분 완료였습니다. 이 조치는 한 번의 실행 안에서만 재제출을 막습니다. 서로 다른 두 실행이 동시에 같은 과제를 바꾸는 경우는 별개입니다.
 
 ## 6. 사용자가 승인한 범위를 AI가 바꾸지 못하게 하려면?
@@ -147,7 +194,21 @@ published: true
 
 사용자는 그렇게 하면 정작 결과 화면을 볼 수 없다고 짚었습니다. 대화 모델은 마지막 묶음을 앱에서 풀고 **답을 제출한 직후 뜨는 안내**를 촬영하도록 계획을 고쳤습니다. 이 계획으로 진행한 테스트가 아래 그림의 실행 A입니다.
 
-![사용자가 처음 계획대로는 완료 안내를 놓친다고 짚자 대화 모델이 종료 지점을 complete에서 beforeLastFrame으로 바꿉니다. 사용자가 수정안을 승인하면 QA 서버가 그 조건을 보관하고 도구를 제공합니다. 실행 모델이 math_prepare({})를 한 번 호출하면 서버는 앞 묶음만 저장하고 진도를 확인합니다. 마지막 묶음은 브라우저에서 풀고 학습 앱이 완료 응답을 받은 뒤 실행 모델이 화면에서 안내를 확인합니다.](/assets/images/posts/qa3-approval.svg "실행 A에서 준비 도구는 마지막 묶음 앞에서 멈췄습니다. 앱이 완료 응답을 받은 뒤 어떤 안내가 떴는지는 화면에서 확인했습니다.")
+<figure class="qa3" markdown="0">
+  <figcaption>실행 A · 승인한 범위는 누가 지킬까?</figcaption>
+  <div class="qa3-flow">
+    <div><b>사용자</b><span>과제 전체를 미리 끝내면 완료 안내를 놓친다고 지적</span></div>
+    <div><b>대화 모델</b><span>준비 범위 수정 <small>complete → beforeLastFrame</small></span></div>
+    <div><b>사용자</b><span>마지막 묶음 앞에서 멈추도록 승인</span></div>
+    <div><b>QA 서버</b><span>과제 선택 조건과 종료 지점을 보관하고 이 실행에 준비 도구 제공</span></div>
+    <div><b>실행 모델</b><span><small>math_prepare({})</small> 한 번 호출</span></div>
+    <div><b>QA 서버</b><span>범위 변경과 재호출을 막고, 승인한 앞 묶음을 하나씩 저장한 뒤 진도 확인</span></div>
+    <div><b>실행 모델</b><span>브라우저에서 마지막 묶음 풀이</span></div>
+    <div><b>학습 앱</b><span>마지막 묶음을 제출하고 완료 응답 수신</span></div>
+    <div><b>실행 모델</b><span>화면에서 완료 안내 확인</span></div>
+  </div>
+  <div class="qa3-note">실행 모델은 호출 시점만 정합니다. 사용자가 승인한 범위는 QA 서버가 도구에 전달합니다.</div>
+</figure>
 
 이제 브라우저를 조작하는 실행 모델이 이 계획을 따를 차례입니다. 그런데 도구를 호출할 때 모델이 멈출 지점을 다시 입력한다면 마지막 묶음까지 API로 처리해 버릴 수 있습니다. 그래서 **실행 모델은 호출할 시점만 정하고, QA 서버가 사용자의 승인 범위를 도구에 직접 전달하도록 했습니다.**
 
@@ -181,6 +242,30 @@ async run(context, input) {
 계획대로 앱이 마지막 답을 제출해도 QA 서버가 너무 일찍 통과를 인정하는 경우가 있었습니다. 모의 테스트에서 모델이 화면 촬영과 테스트 종료를 한꺼번에 요청하며 통과를 제안하자 서버는 그대로 받아들였습니다. 1장에서 살펴봤듯이 사진은 다음 모델 호출에 전달됩니다. 촬영과 동시에 테스트를 끝내면 사진은 남아도 모델은 그 사진을 볼 기회가 없습니다.
 
 그래서 앱이 통과 응답을 받은 뒤 화면을 새로 읽거나 촬영하고, **그 결과를 모델에 전달한 다음에야** 서버가 통과를 인정하도록 바꿨습니다.
+
+<figure class="qa3" markdown="0">
+  <figcaption>촬영한 화면은 언제 모델에 전달될까?</figcaption>
+  <div class="qa3-context">앱이 통과 응답을 받은 직후의 화면을 촬영하는 예시입니다.</div>
+  <div class="qa3-compare">
+    <div>
+      <b>변경 전 · 촬영과 동시에 종료</b>
+      <div class="qa3-actors"><span>실행 모델</span><span>QA 서버</span></div>
+      <div class="qa3-send">촬영과 종료를 함께 요청</div>
+      <div class="qa3-photo qa3-missed">사진 저장 후 종료</div>
+      <div class="qa3-stop">다음 호출 없음</div>
+      <strong>사진을 전달하기 전에 통과</strong>
+    </div>
+    <div>
+      <b>변경 후 · 전달한 뒤 판정</b>
+      <div class="qa3-actors"><span>실행 모델</span><span>QA 서버</span></div>
+      <div class="qa3-send">촬영 요청</div>
+      <div class="qa3-photo">다음 호출 · 사진 전달</div>
+      <div class="qa3-send qa3-verdict">모델이 통과 요청</div>
+      <strong>사진을 전달한 뒤 통과 판정 가능</strong>
+    </div>
+  </div>
+  <div class="qa3-note">같은 모의 테스트 14건 중 화면 확인 근거가 부족한데도 통과한 사례 <b class="qa3-counts">6건 → 0건</b></div>
+</figure>
 
 같은 모의 테스트 14건에 변경 전후의 기준을 각각 적용했습니다. 화면 확인 근거가 부족한데도 통과한 사례는 **6건에서 0건으로 줄었습니다.** 이 6건은 모두 부분 완료로 바뀌었고, 나머지 8건의 판정은 그대로였습니다. 이 검사로 모델이 화면을 받아 봤는지는 확인할 수 있지만, 안내 문구를 정확히 읽었는지까지는 알 수 없습니다.
 

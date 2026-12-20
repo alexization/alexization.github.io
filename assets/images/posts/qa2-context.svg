@@ -5,7 +5,7 @@
     text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
     .head { font-weight: 650; font-size: 16px }
     .note { font-size: 14px }
-    @media (max-width: 460px) {
+    @media (max-width: 490px) {
       text { font-size: 20px }
       .head { font-size: 20px }
       .note { font-size: 19px }
@@ -15,17 +15,17 @@
 
   </defs>
   <rect width="560" height="270" fill="white"/>
-  <path d="M44 49V219" fill="none" stroke="#c6d2e1" stroke-width="1.1"/>
-  <circle cx="44" cy="49" r="6" fill="white" stroke="#9981de" stroke-width="2.5"/>
-  <text x="65" y="55" fill="#6746b9" class="head" text-anchor="start">대화 중</text>
-  <text x="166" y="46" fill="#303b4b" class="head" text-anchor="start">요청 · 답변 · 계획 변경 이력</text>
-  <text x="166" y="72" fill="#516174" text-anchor="start">“팝업을 닫은 뒤 화면도 봐 주세요.”</text>
-  <circle cx="44" cy="134" r="6" fill="white" stroke="#388ff1" stroke-width="2.5"/>
-  <text x="65" y="140" fill="#116bc4" class="head" text-anchor="start">실행 중</text>
-  <text x="166" y="131" fill="#303b4b" class="head" text-anchor="start">승인된 계획과 도구 요청·결과</text>
-  <text x="166" y="157" fill="#516174" text-anchor="start">팝업 확인 → 닫기 → 화면 다시 읽기</text>
-  <circle cx="44" cy="219" r="6" fill="white" stroke="#2ea675" stroke-width="2.5"/>
-  <text x="65" y="225" fill="#087747" class="head" text-anchor="start">새 실행</text>
-  <text x="166" y="216" fill="#303b4b" class="head" text-anchor="start">이전 결과 요약과 이번 계획</text>
-  <text x="166" y="242" fill="#516174" text-anchor="start">이전 기록은 참고용, 브라우저는 빈 탭</text>
+  <path d="M44 49V219" fill="none" stroke="#ced4da" stroke-width="1.1"/>
+  <circle cx="44" cy="49" r="6" fill="white" stroke="#868e96" stroke-width="2.5"/>
+  <text x="65" y="55" fill="#495057" class="head" text-anchor="start">대화 중</text>
+  <text x="166" y="46" fill="#343a40" class="head" text-anchor="start">요청 · 답변 · 계획 변경 이력</text>
+  <text x="166" y="72" fill="#495057" text-anchor="start">“팝업을 닫은 뒤 화면도 봐 주세요.”</text>
+  <circle cx="44" cy="134" r="6" fill="white" stroke="#228be6" stroke-width="2.5"/>
+  <text x="65" y="140" fill="#1864ab" class="head" text-anchor="start">실행 중</text>
+  <text x="166" y="131" fill="#343a40" class="head" text-anchor="start">승인된 계획과 도구 요청·결과</text>
+  <text x="166" y="157" fill="#495057" text-anchor="start">팝업 확인 → 닫기 → 화면 다시 읽기</text>
+  <circle cx="44" cy="219" r="6" fill="white" stroke="#12b886" stroke-width="2.5"/>
+  <text x="65" y="225" fill="#087f5b" class="head" text-anchor="start">새 실행</text>
+  <text x="166" y="216" fill="#343a40" class="head" text-anchor="start">이전 결과 요약과 이번 계획</text>
+  <text x="166" y="242" fill="#495057" text-anchor="start">이전 기록은 참고용, 브라우저는 빈 탭</text>
 </svg>

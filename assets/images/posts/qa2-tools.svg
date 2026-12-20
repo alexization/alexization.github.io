@@ -5,35 +5,35 @@
     text { font: 500 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif }
     .head { font-weight: 650; font-size: 16px }
     .note { font-size: 14px }
-    @media (max-width: 460px) {
+    @media (max-width: 490px) {
       text { font-size: 20px }
       .head { font-size: 20px }
       .note { font-size: 19px }
     }
   </style>
   <defs>
-    <marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#388ff1"/></marker>
-    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a2aebc"/></marker>
-    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2ea675"/></marker>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#228be6"/></marker>
+    <marker id="gray" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#868e96"/></marker>
+    <marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#12b886"/></marker>
   </defs>
   <rect width="560" height="322" fill="white"/>
-  <path d="M74 56V308" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
-  <rect x="13" y="16" width="122" height="40" rx="7" fill="#edf6ff" stroke="#388ff1"/>
-  <text x="74" y="42" fill="#116bc4" class="head">모델</text>
-  <path d="M280 56V308" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
-  <rect x="219" y="16" width="122" height="40" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
-  <text x="280" y="42" fill="#303b4b" class="head">QA 서버</text>
-  <path d="M486 56V308" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 5"/>
-  <rect x="425" y="16" width="122" height="40" rx="7" fill="#f8f9fb" stroke="#94a2b3"/>
-  <text x="486" y="42" fill="#303b4b" class="head">브라우저</text>
-  <path d="M74 105H280" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="177" y="96" fill="#116bc4">look 요청 · t1</text>
-  <path d="M280 122h34v28h-34" fill="none" stroke="#a2aebc" stroke-width="1.5" marker-end="url(#gray)"/>
-  <text x="326" y="142" fill="#516174" class="note" text-anchor="start">look의 run() 실행</text>
-  <path d="M280 184H486" fill="none" stroke="#388ff1" stroke-width="1.5" marker-end="url(#blue)"/>
-  <text x="383" y="175" fill="#116bc4">Playwright로 조회</text>
-  <path d="M486 236H280" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="383" y="227" fill="#087747">안내 문구와 버튼</text>
-  <path d="M280 288H74" fill="none" stroke="#2ea675" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
-  <text x="177" y="279" fill="#087747">tool_result · t1</text>
+  <path d="M74 56V308" fill="none" stroke="#ced4da" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="13" y="16" width="122" height="40" rx="7" fill="#e7f5ff" stroke="#228be6"/>
+  <text x="74" y="42" fill="#1864ab" class="head">모델</text>
+  <path d="M280 56V308" fill="none" stroke="#ced4da" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="219" y="16" width="122" height="40" rx="7" fill="#f8f9fa" stroke="#adb5bd"/>
+  <text x="280" y="42" fill="#343a40" class="head">QA 서버</text>
+  <path d="M486 56V308" fill="none" stroke="#ced4da" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <rect x="425" y="16" width="122" height="40" rx="7" fill="#f8f9fa" stroke="#adb5bd"/>
+  <text x="486" y="42" fill="#343a40" class="head">브라우저</text>
+  <path d="M74 105H280" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="177" y="96" fill="#1864ab">look 요청 · t1</text>
+  <path d="M280 122h34v28h-34" fill="none" stroke="#868e96" stroke-width="1.5" marker-end="url(#gray)"/>
+  <text x="326" y="142" fill="#495057" class="note" text-anchor="start">look의 run() 실행</text>
+  <path d="M280 184H486" fill="none" stroke="#228be6" stroke-width="1.5" marker-end="url(#blue)"/>
+  <text x="383" y="175" fill="#1864ab">Playwright로 조회</text>
+  <path d="M486 236H280" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="383" y="227" fill="#087f5b">안내 문구와 버튼</text>
+  <path d="M280 288H74" fill="none" stroke="#12b886" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#green)"/>
+  <text x="177" y="279" fill="#087f5b">tool_result · t1</text>
 </svg>
