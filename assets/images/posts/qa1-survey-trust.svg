@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="272.5" viewBox="0 0 384 218" role="img" aria-labelledby="title">
+  <title id="title">테스트 결과 신뢰도 · 사내 QA 에이전트 설문 17명</title>
+  <rect width="384" height="218" fill="white" rx="8"/>
+  <g font-family="system-ui, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="17" fill="#293744">
+    <text x="18" y="33" font-weight="700" font-size="19">테스트 결과 신뢰도</text>
+    <text x="366" y="32" text-anchor="end" fill="#526271" font-size="15">사내 설문 · 17명</text>
+    <path stroke="#dce3ea" d="M18 173H366 M18 110H366 M18 47H366" stroke-dasharray="3 3"/>
+    <g transform="translate(52 173)" text-anchor="middle">
+      <rect x="-19" y="0" width="38" height="0" rx="4" fill="#2274bd"/>
+      <text y="-9" font-weight="700">0명</text>
+      <text y="28" fill="#526271">1점</text>
+    </g>
+    <g transform="translate(122 173)" text-anchor="middle">
+      <rect x="-19" y="-56" width="38" height="56" rx="4" fill="#2274bd"/>
+      <text y="-65" font-weight="700">4명</text>
+      <text y="28" fill="#526271">2점</text>
+    </g>
+    <g transform="translate(192 173)" text-anchor="middle">
+      <rect x="-19" y="-98" width="38" height="98" rx="4" fill="#2274bd"/>
+      <text y="-107" font-weight="700">7명</text>
+      <text y="28" fill="#526271">3점</text>
+    </g>
+    <g transform="translate(262 173)" text-anchor="middle">
+      <rect x="-19" y="-84" width="38" height="84" rx="4" fill="#2274bd"/>
+      <text y="-93" font-weight="700">6명</text>
+      <text y="28" fill="#526271">4점</text>
+    </g>
+    <g transform="translate(332 173)" text-anchor="middle">
+      <rect x="-19" y="0" width="38" height="0" rx="4" fill="#2274bd"/>
+      <text y="-9" font-weight="700">0명</text>
+      <text y="28" fill="#526271">5점</text>
+    </g>
+  </g>
+</svg>

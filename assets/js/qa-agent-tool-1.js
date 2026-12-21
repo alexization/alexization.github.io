@@ -1,89 +1,133 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const figure of document.querySelectorAll('.qa1')) {
-    const retry = figure.id === 'qa1-retry';
-    const [top, bottom] = figure.querySelectorAll('.qa1-track');
-    const [first, second] = figure.querySelectorAll('.qa1-row span');
-    const firstResult = first.textContent;
-    const secondResult = second.textContent;
+  if (!window.IntersectionObserver || !Element.prototype.animate) return;
+
+  for (const figure of document.querySelectorAll('.qa1-motion')) {
+    const find = selector => figure.querySelector(selector);
+    const all = selector => figure.querySelectorAll(selector);
     const button = document.createElement('button');
     button.type = 'button';
-    figure.querySelector('figcaption').append(button);
+    find('figcaption').append(button);
+    let visible = false, paused = false, done = false;
+    let animations = [];
 
-    // 재생 순서만 보여 준다. 60문제 풀이 뒤 잠시 멈추고, 앞 다섯 묶음은 네 박자에 하나씩 저장한다.
-    const prepareStart = 60 + 10;
-    const lastStart = prepareStart + 5 * 4;
-    const end = retry ? lastStart : lastStart + 10;
-    let step, visible = false, paused = false, timer;
-
-    function reset() {
-      step = 0;
-      for (const track of [top, bottom]) {
-        track.innerHTML = ('<span>' + '<i></i>'.repeat(10) + '</span>').repeat(6);
-      }
-      first.className = second.className = '';
-      first.textContent = '0 / 60문제';
-      second.textContent = '';
+    function motion(el, frames, delay, duration, fill = 'backwards') {
+      const animation = el.animate(frames, { delay, duration, fill, easing: 'ease-in-out' });
+      animation.pause();
+      animations.push(animation);
+    }
+    function reveal(el, delay) {
+      motion(el, { opacity: [0, 1], transform: ['translateY(5px)', 'none'] }, delay, 360);
     }
 
-    function solve(tile, index) {
-      tile.children[index].className = 'qa1-answer';
-      if (index === 9) tile.className = 'qa1-solved';
-    }
+    function prepare() {
+      switch (figure.id) {
+        case 'qa1-retry':
+          all('.qa1-screen').forEach((screen, i) => {
+            const start = i * 4600;
+            if (i) reveal(screen.parentElement, start);
+            motion(screen, { '--qa1-solved': ['1', '60'] }, start + 450, 3000);
+            reveal(screen.querySelector('.qa1-submit'), start + 3600);
+          });
+          break;
+        case 'qa1-loop':
+          all('.qa1-screen').forEach((screen, i) => {
+            const start = i * 3200;
+            if (i) reveal(screen, start);
+            motion(screen.querySelector('.qa1-picked'), { background: ['white', '#1864ab'], color: ['#343a40', 'white'] }, start + 350, 400);
+            all('.qa1-steps span').forEach((step, n) => {
+              motion(step, [
+                { backgroundColor: '#1864ab', color: 'white' },
+                { backgroundColor: '#1864ab', color: 'white' }
+              ], start + n * 800, 800, 'none');
+            });
+          });
+          break;
+        case 'qa1-compare':
+          all('.qa1-method').forEach((row, n) => {
+            row.querySelectorAll('.qa1-blocks span').forEach((cell, j) => reveal(cell, n * 1800 + j * 130));
+            reveal(row.lastElementChild, n * 1800 + 1050);
+          });
+          break;
+        case 'qa1-flow': {
+          reveal(find('.qa1-head span'), 1600);
+          all('.qa1-group').forEach(group => {
+            const rows = group.querySelectorAll('.qa1-line');
+            const first = rows[0].querySelector('span');
+            const next = first.getBoundingClientRect().width + parseFloat(getComputedStyle(first).columnGap);
+            const half = (rows[1].offsetTop - rows[0].offsetTop) / 2;
 
-    function advance() {
-      step++;
-      if (step <= 60) {
-        solve(top.children[Math.floor((step - 1) / 10)], (step - 1) % 10);
-        first.textContent = step + ' / 60문제';
-        if (step === 60) {
-          first.textContent = firstResult;
-          if (retry) first.className = 'qa1-error';
+            rows.forEach((row, i) => {
+              const style = getComputedStyle(row);
+              motion(row, {
+                color: ['transparent', style.color],
+                backgroundColor: ['transparent', style.backgroundColor]
+              }, 2700, 550);
+
+              // 두 줄의 점을 한 줄로 모았다가 위아래로 벌린 뒤 왼쪽을 맞춘다.
+              const x = i ? next : 0;
+              const y = i ? -half : half;
+              row.querySelectorAll('i').forEach(dot => {
+                motion(dot, [
+                  { transform: `translate(${x}px, ${y}px)`, backgroundColor: '#228be6' },
+                  { transform: `translateX(${x}px)`, offset: .45 },
+                  { transform: 'none' }
+                ], 1900, 1350);
+              });
+            });
+          });
+          break;
         }
-      } else if (retry) {
-        if (step === prepareStart) second.textContent = '과제 다시 열기';
-        if (step === end) bottom.firstElementChild.className = 'qa1-current';
-      } else if (step > prepareStart && step <= lastStart) {
-        const group = Math.floor((step - prepareStart - 1) / 4);
-        bottom.children[group].className = 'qa1-saved';
-        second.textContent = 'API로 ' + (group + 1) + '묶음 저장';
-      } else if (step > lastStart) {
-        solve(bottom.lastElementChild, step - lastStart - 1);
-        second.textContent = '마지막 묶음 풀이 중';
-      }
-      if (step === end) {
-        second.textContent = secondResult;
-        second.className = 'qa1-start';
-        sync();
       }
     }
 
     function sync() {
-      clearInterval(timer);
-      const done = step === end;
       button.textContent = done ? '↻' : paused ? '▶' : 'Ⅱ';
       button.title = done ? '다시 재생' : paused ? '계속 재생' : '일시정지';
       button.setAttribute('aria-label', button.title);
-      if (visible && !paused && !done) timer = setInterval(advance, 70);
+      for (const animation of animations) {
+        if (animation.playState === 'finished') continue;
+        if (visible && !paused) animation.play();
+        else animation.pause();
+      }
+    }
+
+    function start() {
+      done = paused = false;
+      prepare();
+      const current = animations;
+      Promise.all(current.map(a => a.finished)).then(() => {
+        if (current !== animations) return;
+        done = true;
+        sync();
+      }).catch(error => {
+        if (error.name !== 'AbortError') throw error;
+      });
+      sync();
     }
 
     button.onclick = () => {
-      if (step === end) reset();
-      else paused = !paused;
-      sync();
+      if (done) {
+        animations = [];
+        start();
+      } else {
+        paused = !paused;
+        sync();
+      }
     };
-    function finish() {
+    function stop() {
       if (!reduced.matches) return;
-      paused = false;
-      while (step < end) advance();
-    }
-
-    reset();
-    finish();
-    reduced.addEventListener('change', finish);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .4;
+      for (const animation of animations) animation.cancel();
+      animations = [];
+      done = true;
       sync();
-    }, {threshold: .4}).observe(figure);
+    }
+    reduced.addEventListener('change', stop);
+    stop();
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .35;
+      if (visible && !animations.length && !done) start();
+      else sync();
+    }, {threshold: .35}).observe(figure);
   }
 })();

@@ -1,0 +1,21 @@
+<div class="qa1-chart{% if include.wide %} qa1-wide{% endif %}{% unless include.title %} qa1-score{% endunless %}">
+  {% if include.title %}<b>{{ include.title }}</b>{% endif %}
+  {% assign answers = include.rows | split: "," %}
+  {% for answer in answers %}
+    {% assign parts = answer | split: ":" %}
+    {% if parts.first == include.highlight or parts.first contains '증가' %}
+      {% assign tone = "qa1-red" %}
+    {% elsif parts.first contains '감소' %}
+      {% assign tone = "qa1-green" %}
+    {% elsif parts.first == '변화 없음' or parts.first == '비슷함' %}
+      {% assign tone = "qa1-purple" %}
+    {% elsif parts.first == '해당 없음' or parts.first == '비교 어려움' %}
+      {% assign tone = "qa1-gray" %}
+    {% else %}
+      {% assign tone = "" %}
+    {% endif %}
+    <div class="qa1-bar {{ tone }}" style="--count:{{ parts.last }}">
+      <span>{{ parts.first }}</span><i aria-hidden="true"></i><b>{{ parts.last }}명</b>
+    </div>
+  {% endfor %}
+</div>
