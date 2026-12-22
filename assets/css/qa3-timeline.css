@@ -25,35 +25,35 @@
   color: #212529;
 }
 .qa3 figcaption b { color: #1864ab; }
-.qa3 summary { display: block; cursor: pointer; list-style: none; border-radius: 6px; }
-.qa3 summary::-webkit-details-marker { display: none; }
-.qa3 summary:focus-visible { outline: 3px solid #1864ab; outline-offset: 5px; }
-.qa3-bar {
+.qa3-breakdown {
   display: grid;
-  grid-template-columns: 88063fr 87462fr 723fr;
-  margin-top: 18px;
-  text-align: center;
+  gap: 7px;
+  margin: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid #e9ecef;
 }
-.qa3-bar > span { padding: 12px 0; background: #f1f3f5; border-radius: 7px 0 0 7px; }
-.qa3-bar > span + span { background: #1864ab; color: white; border-radius: 0; }
-.qa3-bar b { display: block; font-size: clamp(18px, 5cqi, 23px); }
-.qa3-bar i { background: #bc4b08; }
-.qa3-end { display: block; text-align: right; color: #a84209; margin: 6px 0 18px; font-size: 13px; }
-.qa3-end::after { content: ""; display: inline-block; width: 10px; height: 13px; margin-left: 5px; border: solid #bc4b08; border-width: 0 1px 1px 0; vertical-align: 4px; }
-.qa3-count { display: block; text-align: center; font-size: 14px; font-weight: 400; }
-.qa3-toggle { display: block; margin-top: 12px; padding: 11px; border-radius: 7px; background: #e7f5ff; text-align: center; font-weight: 700; color: #1864ab; }
-.qa3-toggle::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.qa3 summary:hover .qa3-toggle { background: #dcefff; }
-.qa3 [open] .qa3-toggle::after { transform: rotate(225deg); margin-bottom: -1px; }
-.qa3 [open] .qa3-show, .qa3 details:not([open]) .qa3-hide { display: none; }
+.qa3-breakdown > span {
+  display: grid;
+  grid-template-columns: 8.5em 1fr 3.6em 3.6em;
+  align-items: center;
+  gap: 6px;
+}
+.qa3-breakdown i {
+  height: 12px;
+  border-radius: 3px;
+  width: calc(100% * var(--duration) / 144964);
+  background: #1864ab;
+}
+.qa3-breakdown span b { text-align: right; color: #1864ab; }
+.qa3-breakdown > span:nth-child(n+3) i { background: #748495; }
+.qa3-breakdown small { font-size: 13px; text-align: right; color: #495057; }
+.qa3-breakdown + .qa3-note { margin-bottom: 0; }
 .qa3-note { margin: 16px 0 10px; font-size: 13px; color: #495057; text-wrap: pretty; }
-.qa3-pair { display: grid; grid-template-columns: 1fr 1fr .7fr; text-align: center; align-items: center; border-top: 1px solid #e9ecef; padding: 7px 0; }
-.qa3-pair b { display: inline-block; min-width: 3em; color: #1864ab; }
-.qa3-pair span:last-child { background: linear-gradient(to right, #e1f1ff var(--share), transparent 0) left bottom / 100% 4px no-repeat; padding-bottom: 4px; }
 @container (max-width: 400px) {
   .post-content .qa3 figcaption { font-size: 15px; }
-  .qa3-count, .qa3-pair { font-size: 13px; }
-  .qa3-pair b { display: block; }
+  .qa3-breakdown { gap: 12px; }
+  .qa3-breakdown > span { grid-template-columns: 1fr 3.6em 3.6em; }
+  .qa3-breakdown i { grid-area: 2 / 1 / 3 / -1; height: 8px; }
 }
 
 .post-content table { font-size: 14px; }
@@ -62,6 +62,12 @@
 .post-content td { border-top: 1px solid #e9ecef; }
 @media (max-width: 540px) {
   .post-content :is(th, td) { padding: 9px 6px; }
+  .post-content :is(th, td):not(:first-child) { white-space: nowrap; }
+  .post-content > .table-scroll:first-of-type :is(th, td):not(:first-child) {
+    width: 27%;
+    white-space: normal;
+    word-break: keep-all;
+  }
   .post-content .code-lines { display: none; }
   .js .post-content div.highlighter-rouge div.highlight { padding-left: 0; }
   .post-content div.highlighter-rouge pre { padding-inline: 10px; }
@@ -97,26 +103,6 @@
   margin-bottom: 0;
   text-align: center;
 }
-.qa3-note .qa3-counts { white-space: nowrap; color: #1864ab; font-size: 15px; }
-.qa3-label, .qa3-next { margin: 12px 0 8px; }
-.qa3-next { color: #495057; font-size: 13px; }
-.qa3-next::before { content: '↓ '; color: #1864ab; }
-.qa3-tiles {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 3px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.qa3-tiles span {
-  background: #f1f3f5;
-  color: #495057;
-  padding: 7px 0;
-  border-radius: 4px;
-}
-.qa3-nine span:not(:last-child) { background: #1864ab; color: white; }
-.qa3-ten span { background: #087354; color: white; }
-
 /* 두 상황에서 같은 단계의 요청과 응답을 동시에 보여 준다. */
 .qa3-actors { display: flex; justify-content: space-between; margin-top: 16px; }
 .qa3-actors span { padding: 4px 10px; background: #f1f3f5; border-radius: 5px; font-weight: 600; }
@@ -203,7 +189,7 @@
   background: #f1f3f5;
   text-align: center;
 }
-.qa3-flow > div:nth-child(2n+5) b, .qa3-flow small { color: #1864ab; background: #e7f5ff; }
+.qa3-flow > div:nth-child(even) b, .qa3-flow small { color: #1864ab; background: #e7f5ff; }
 .qa3-flow small { display: inline-block; padding: 1px 4px; border-radius: 4px; font: 13px/1.6 var(--font-mono); }
 .qa3-flow > div:last-child b { background: #e6fcf5; color: #087354; }
 
@@ -234,13 +220,7 @@
   .post-content .qa3 figcaption:has(button) { flex-wrap: nowrap; text-wrap: balance; }
   .qa3-playing { --cycle: 9s infinite var(--play, running); }
   .qa3-paused { --play: paused; }
-  .qa3-playing .qa3-nine span:not(:last-child), .qa3-playing .qa3-ten span {
-    --start: calc(var(--offset, 2%) + var(--i) * 1.8%);
-    animation: qa3-fill var(--cycle);
-    animation-timing-function: linear(0, 0 var(--start), 1 calc(var(--start) + 2%), 1 94%, 0 99%);
-  }
-  .qa3-ten { --offset: 34%; --fill: #087354; }
-  .qa3-playing .qa3-next, .qa3-playing :is(.qa3-lost, .qa3-photo) { animation: qa3-return var(--cycle); }
+  .qa3-playing :is(.qa3-lost, .qa3-photo) { animation: qa3-return var(--cycle); }
   .qa3-playing :is(.qa3-retry, .qa3-stop, .qa3-verdict) { animation: qa3-action var(--cycle); }
   .qa3-playing .qa3-compare strong { animation: qa3-result var(--cycle); }
   .qa3-playing .qa3-send::after { content: ""; animation: qa3-send var(--cycle); }
@@ -248,10 +228,6 @@
   .qa3-playing .qa3-lost::before { animation: qa3-line var(--cycle); }
   .qa3-playing .qa3-photo:not(.qa3-missed)::after { animation: qa3-deliver var(--cycle); }
   .qa3-playing :is(.qa3-retry, .qa3-verdict)::after { animation: qa3-resend var(--cycle); }
-}
-@keyframes qa3-fill {
-  from { background: #f1f3f5; color: #495057; }
-  to { background: var(--fill, #1864ab); color: white; }
 }
 @keyframes qa3-return { 0%, 18%, 100% { opacity: 0; } 23%, 95% { opacity: 1; } }
 @keyframes qa3-action { 0%, 37%, 100% { opacity: 0; } 42%, 95% { opacity: 1; } }

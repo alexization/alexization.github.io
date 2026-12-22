@@ -126,41 +126,34 @@
 .bd-pair { margin-top: 12px; text-align: left; font-size: 15px; }
 .bd-pair > div { border-radius: 12px; padding: 14px; background: white; }
 .bd-pair > div > b { color: var(--tone); }
-.bubble-diagram > .bd-pair > div { padding: 0; text-align: center; }
-.bd-pair .bd-source { margin-top: 10px; }
-.bd-pair .bd-module { color: var(--tone); background: var(--tint); font-size: 14px; }
 .bd-module .bd-result { background: #fff; }
 .bd-module .bd-pair b { margin-bottom: 5px; }
-.bd-compare > div {
-  display: grid;
-  grid-template-columns: 9em 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--tint);
-  border-radius: 12px;
-  font-size: 15px;
-}
-.bd-compare > div + div { margin-top: 8px; }
-.bd-compare b { color: var(--tone); }
 @media (max-width: 620px) {
   .bd-speech { gap: 10px; }
   .bd-speech strong { padding: 12px; }
   .bd-buttons { gap: 6px; }
   .bd-flow b { font-size: 14px; }
   .bd-flow { gap: 4px; }
-  .bd-pair, .bd-compare > div { grid-template-columns: 1fr; }
-  .bd-compare > div { gap: 4px; }
+  .bd-pair { grid-template-columns: 1fr; }
   .bd-module { padding: 10px; }
+
+  .post-content:has(.bubble-diagram) :is(th, td) {
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+  .post-content:has(.bubble-diagram) .code-lines { display: none; }
+  .js .post-content:has(.bubble-diagram) div.highlighter-rouge div.highlight { padding-left: 0; }
+  .post-content:has(.bubble-diagram) div.highlighter-rouge pre {
+    font-size: 12px;
+    padding-inline: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 @media (max-width: 374px) {
   .bd-buttons { grid-template-columns: 1fr; }
   .bd-flow { flex-direction: column; gap: 2px; }
   .bd-flow > span { transform: rotate(90deg); }
   .bd-flow > div { width: 100%; padding: 8px 4px; }
-}
-@media (max-width: 480px) {
-  .post-content:has(.bubble-diagram) div.highlighter-rouge pre { font-size: 12px; padding-inline: 6px; }
-  .js .post-content:has(.bubble-diagram) div.highlighter-rouge div.highlight { padding-left: 26px; }
-  .post-content:has(.bubble-diagram) .code-lines { width: 26px; padding-right: 7px; }
 }

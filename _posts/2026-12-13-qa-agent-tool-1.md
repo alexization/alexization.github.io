@@ -23,7 +23,7 @@ toc_sticky: true
 
 permalink: /ai/qa-agent-tool-1/
 date: 2026-12-13
-last_modified_at: 2026-12-21
+last_modified_at: 2026-12-22
 
 published: true
 ---
@@ -95,7 +95,7 @@ published: true
 <figure class="qa1 qa1-shot qa1-approval" markdown="0">
   <figcaption>승인 전에 확인할 기대 결과와 계정 영향</figcaption>
   <img src="/assets/images/posts/qa-approval.png" alt="학습 완료 안내를 확인할 순서와 기대 결과, 계정에 미칠 영향이 적힌 승인 화면 · 전체 화면 보기">
-  <div class="qa1-note">‘프레임’은 앱이 풀이 결과를 한꺼번에 저장하는 문제 묶음입니다. 앞부분을 미리 준비하는 기능은 시제품 공개 후 추가했습니다. 저장된 계획에서 로그인 단계 등을 생략해 승인 전 화면을 재구성했습니다.</div>
+  <div class="qa1-note">계획에 나온 ‘마지막 프레임’부터는 에이전트가 앱에서 직접 문제를 풉니다. 앞부분을 미리 준비하는 기능은 시제품 공개 후 추가했습니다. 저장된 계획에서 로그인 단계 등을 생략해 승인 전 화면을 재구성했습니다.</div>
 </figure>
 
 **③ 판정과 녹화를 함께 봅니다.** 에이전트가 ‘통과’라고 해도 어디까지 확인했는지 몰라 기획자가 문제를 다시 풀어야 한다면, 판정을 검토하는 일만 하나 더 생깁니다. 그래서 첫 시제품부터 실행 과정을 녹화했습니다. 기획자는 녹화에서 마지막 답을 제출한 장면을 찾아 완료 안내가 떴는지 직접 볼 수 있습니다.
@@ -103,7 +103,7 @@ published: true
 <figure class="qa1 qa1-shot qa1-result" markdown="0">
   <figcaption>통과 판정과 실행 녹화</figcaption>
   <img src="/assets/images/posts/qa-result.png" alt="통과 판정 아래에 녹화 영상과 진행 단계, 판정에 대한 의견 버튼이 있는 결과 화면 · 전체 화면 보기">
-  <div class="qa1-note">개발 환경에서 실행한 결과입니다. ‘15프레임’은 미리 준비한 15묶음입니다. ‘각 1초’는 묶음마다 풀이 시간으로 입력한 모의 값입니다. 녹화에 담긴 학습 앱 화면은 가렸습니다.</div>
+  <div class="qa1-note">개발 환경에서 실행한 결과입니다. ‘각 1초’는 테스트용 풀이 기록에 입력한 값입니다. 녹화에 담긴 학습 앱 화면은 가렸습니다.</div>
 </figure>
 
 ## 직접 사용해 본 동료들의 반응
@@ -140,38 +140,34 @@ published: true
 
 문항마다 채점 결과가 나오고 다음 문제로 넘어가는지 확인하려면 매번 화면을 봐야 합니다. 그런데 기획자가 보고 싶은 게 마지막 답을 제출한 직후의 완료 안내라면, **앞의 문제를 풀 때도 매번 화면을 살펴볼 필요가 있을까요?**
 
-학습 앱에서 쓰는 API로 앞의 문제들을 미리 정답 처리해 두면 마지막 문제 하나만 화면에서 풀어도 될 것 같았습니다. 그런데 이 앱은 여러 문제의 답을 한 묶음으로 모아 서버에 제출합니다. 마지막 묶음까지 API로 제출하면 서버에는 과제를 완료한 기록이 남지만, 앱에서 답을 제출했을 때 완료 안내가 뜨는지는 볼 수 없습니다.
+예를 들어 60문제 중 앞의 59문제를 이미 맞힌 상태에서 시작할 수 있다면 마지막 문제만 풀어도 됩니다. 학습 앱이 풀이 기록을 저장할 때 쓰는 API를 이용하면 테스트 계정의 진도를 미리 바꿔 둘 수 있었습니다.
 
-그래서 완료 안내를 확인할 때는 API로 마지막 묶음 직전까지 풀이 기록을 미리 저장하고, 마지막 묶음은 에이전트가 브라우저에서 직접 풀고 제출하도록 했습니다.
+다만 마지막 답까지 API로 제출하면 앱에서 제출 직후에 안내가 뜨는지는 확인할 수 없습니다. 그래서 앞부분은 API로 미리 정답 처리하고, **에이전트가 앱에서 남은 문제를 풀고 마지막 답을 직접 제출하도록 했습니다.**
 
 <figure class="qa1 qa1-motion" id="qa1-compare" markdown="0">
-  <figcaption>마지막 묶음을 앱에서 풀어야 하는 이유</figcaption>
+  <figcaption>마지막 답을 앱에서 제출하는 이유</figcaption>
   <div class="qa1-method">
-    <div class="qa1-head"><b>첫 시제품</b><span>모두 앱에서 풀이</span></div>
-    <div class="qa1-blocks">{% for n in (1..6) %}<span>앱</span>{% endfor %}</div>
-    <div class="qa1-outcome">마지막 제출 직후의 화면을 볼 수 있음</div>
+    <div class="qa1-head"><b>첫 시제품</b></div>
+    <div class="qa1-blocks"><span>앱에서 처음부터 풀이</span><span>앱에서 마지막 답 제출</span></div>
+    <div class="qa1-outcome">모든 문제를 풀 때까지 기다려야 함</div>
   </div>
   <div class="qa1-method">
     <div class="qa1-head"><b>모두 API로 제출한다면</b></div>
-    <div class="qa1-blocks">{% for n in (1..6) %}<span class="qa1-green">API</span>{% endfor %}</div>
-    <div class="qa1-outcome qa1-red">완료 기록은 남지만 앱 화면은 확인할 수 없음</div>
+    <div class="qa1-blocks"><span class="qa1-green">API로 앞부분 준비</span><span class="qa1-green">API로 마지막 답 제출</span></div>
+    <div class="qa1-outcome qa1-red">완료 기록은 남지만 안내는 확인할 수 없음</div>
   </div>
   <div class="qa1-method">
-    <div class="qa1-head"><b>개선 후</b><span>마지막 묶음만 앱에서 풀이</span></div>
-    <div class="qa1-blocks">{% for n in (1..5) %}<span class="qa1-green">API</span>{% endfor %}<span>앱</span></div>
-    <div class="qa1-bundle">
-      <b>51~60번</b><span aria-hidden="true">{% for n in (1..10) %}<i></i>{% endfor %}</span>
-      <b>답 10개를 함께 제출 → 완료 안내 확인</b>
-    </div>
+    <div class="qa1-head"><b>개선 후</b></div>
+    <div class="qa1-blocks"><span class="qa1-green">API로 앞부분 준비</span><span>앱에서 마지막 답 제출</span></div>
+    <div class="qa1-outcome">앞부분을 건너뛰고 제출 직후의 완료 안내 확인</div>
   </div>
-  <div class="qa1-note">60문제를 6묶음으로 나눈 예시입니다. 재생 속도는 실제 소요 시간과 무관합니다.</div>
 </figure>
 
-앞부분을 미리 준비하면 테스트 계정의 진도가 실제로 바뀝니다. 동료가 풀던 기록을 덮어쓰지 않도록 이미 통과한 묶음은 건너뛰고, 새로 답을 저장할 구간에 풀이 기록이 남아 있으면 작업을 중단하도록 했습니다.
+앞부분을 미리 준비하면 테스트 계정의 진도가 실제로 바뀝니다. 동료의 풀이 기록을 보호하기 위해 이미 완료한 부분은 건너뛰고, 풀다가 중단한 기록이 남아 있으면 작업을 중단하도록 했습니다.
 
-개발 환경에서 이 방식으로 테스트한 뒤 녹화를 확인했습니다. 에이전트가 마지막 묶음을 직접 풀고 **마지막 답을 제출한 직후에 완료 안내가 뜨는 장면**이 담겨 있었습니다.
+개발 환경에서 이 방식으로 테스트한 뒤 녹화를 돌려 보니, **에이전트가 마지막 답을 제출한 직후에 완료 안내가 뜨는 장면**이 담겨 있었습니다.
 
-어떤 테스트에서 앞부분을 건너뛸 수 있는지 판단하고 기존 진도를 지키면서 풀이 기록을 저장한 과정은 [3편](/ai/qa-agent-tool-3/)에서 자세히 다룹니다.
+[3편](/ai/qa-agent-tool-3/)에서는 테스트 목적에 따라 준비 범위를 정한 기준과 에이전트가 통과 판정을 내리기 전에 화면을 전달받았는지 검증한 과정을 다룹니다.
 
 ## 동료들의 QA는 실제로 편해졌을까?
 

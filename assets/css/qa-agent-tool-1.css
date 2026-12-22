@@ -118,13 +118,11 @@
 .qa1-stack > div { grid-area: 1 / 1; }
 .qa1-steps { display: grid; gap: 6px; }
 .qa1-steps span { padding: 8px 14px; color: var(--ink); font-weight: 600; background: var(--tint); border-radius: 6px; }
-.qa1-blocks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 7px 0; }
-.qa1-blocks span, .qa1-bundle { padding: 9px 0; color: var(--ink); background: var(--tint); border-radius: 5px; text-align: center; font-weight: 700; }
+.qa1-blocks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 7px 0; }
+.qa1-blocks span { display: grid; place-items: center; padding: 9px 6px; word-break: keep-all; text-wrap: balance; color: var(--ink); background: var(--tint); border-radius: 5px; text-align: center; font-weight: 700; }
 .qa1-outcome { font-size: 13px; color: var(--ink); text-align: center; margin-top: 9px; }
-.qa1-bundle { position: relative; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin-top: 15px; font-size: 13px; }
-.qa1-bundle::before { content: ""; position: absolute; right: 8%; bottom: 100%; height: 15px; border-left: 2px solid #74c0fc; }
-.qa1-bundle span, .qa1-line span { display: flex; gap: clamp(2px, .75cqi, 5px); }
-.qa1-bundle i, .qa1-line i { width: clamp(6px, 1.8cqi, 11px); aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
+.qa1-line span { display: flex; gap: clamp(2px, .75cqi, 5px); }
+.qa1-line i { width: clamp(6px, 1.8cqi, 11px); aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
 .qa1 summary { cursor: pointer; }
 .qa1-wide { grid-column: 1 / -1; }
 .qa1-chart > b { display: block; margin-bottom: 10px; }
