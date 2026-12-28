@@ -7,7 +7,9 @@
     const all = selector => figure.querySelectorAll(selector);
     const button = document.createElement('button');
     button.type = 'button';
-    find('figcaption').append(button);
+    const caption = find('figcaption');
+    const title = caption.textContent;
+    caption.append(button);
     let visible = false, paused = false, done = false;
     let animations = [];
 
@@ -22,19 +24,25 @@
 
     function prepare() {
       switch (figure.id) {
+        case 'qa1-queue':
+          all('.qa1-requests span').forEach((request, i) => {
+            motion(request, { opacity: [0, 1], transform: ['translateY(-12px)', 'none'] }, 400 + i * 650, 450);
+          });
+          break;
         case 'qa1-retry':
+          reveal(find('.qa1-bridge'), 4150);
           all('.qa1-screen').forEach((screen, i) => {
-            const start = i * 4600;
+            const start = i * 5600;
             if (i) reveal(screen.parentElement, start);
-            motion(screen, { '--qa1-solved': ['1', '60'] }, start + 450, 3000);
+            motion(screen, { '--qa1-solved': ['1', '40'] }, start + 450, 3000);
             reveal(screen.querySelector('.qa1-submit'), start + 3600);
           });
           break;
         case 'qa1-loop':
           all('.qa1-screen').forEach((screen, i) => {
-            const start = i * 3200;
+            const start = i * 4000;
             if (i) reveal(screen, start);
-            motion(screen.querySelector('.qa1-picked'), { background: ['white', '#1864ab'], color: ['#343a40', 'white'] }, start + 350, 400);
+            motion(screen.querySelector('.qa1-picked'), { background: ['white', '#1864ab'], color: ['#343a40', 'white'] }, start + 800, 400);
             all('.qa1-steps span').forEach((step, n) => {
               motion(step, [
                 { backgroundColor: '#1864ab', color: 'white' },
@@ -43,10 +51,22 @@
             });
           });
           break;
+        case 'qa1-route':
+          all('.qa1-method').forEach((row, i) => {
+            const start = i * 3000;
+            const [submit, response] = row.querySelectorAll('.qa1-exchange div span');
+            motion(submit, { opacity: [0, 1], transform: ['translateX(-16px)', 'none'] }, start + 200, 700);
+            motion(response, { opacity: [0, 1], transform: ['translateX(16px)', 'none'] }, start + 1100, 700);
+            reveal(row.querySelector('.qa1-outcome'), start + 1900);
+          });
+          break;
         case 'qa1-compare':
-          all('.qa1-method').forEach((row, n) => {
-            row.querySelectorAll('.qa1-blocks span').forEach((cell, j) => reveal(cell, n * 1800 + j * 130));
-            reveal(row.lastElementChild, n * 1800 + 1050);
+          all('.qa1-method').forEach((row, i) => {
+            const start = i * 2100;
+            row.querySelectorAll('.qa1-strip i').forEach((cell, n) => {
+              motion(cell, { opacity: [0, 1] }, start + n * 30, 180);
+            });
+            reveal(row.querySelector('.qa1-outcome'), start + 1450);
           });
           break;
         case 'qa1-flow': {
@@ -84,7 +104,7 @@
     function sync() {
       button.textContent = done ? '↻' : paused ? '▶' : 'Ⅱ';
       button.title = done ? '다시 재생' : paused ? '계속 재생' : '일시정지';
-      button.setAttribute('aria-label', button.title);
+      button.setAttribute('aria-label', title + ' · ' + button.title);
       for (const animation of animations) {
         if (animation.playState === 'finished') continue;
         if (visible && !paused) animation.play();

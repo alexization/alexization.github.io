@@ -30,7 +30,7 @@
       const current = route[move];
       const { request, operation, result } = notes[step].dataset;
       const messages = {
-        ask: '테스트 요청', chat: '대화록 전달', proposal: '계획 제안', plan: '계획 카드',
+        ask: '검수 요청', chat: '대화록 전달', proposal: '계획 제안', plan: '계획 카드',
         approve: '계획 승인', brief: '승인한 계획', action: request, down: '도구 호출',
         operate: operation, result, up: '결과 기록', report: result,
         verdict: '통과 · 요약', deliver: '결과 · 영상',
@@ -86,12 +86,12 @@
   }
 
   for (const figure of document.querySelectorAll('.qa2-motion')) {
-    const notes = figure.querySelectorAll('.qa2-notes span');
+    const notes = figure.querySelectorAll('.qa2-notes > span');
     if (figure.classList.contains('qa2-overview')) {
       setupOverview(figure, notes);
       continue;
     }
-    const items = figure.querySelectorAll('[data-step]');
+    const rows = figure.querySelectorAll('.qa2-history > [data-step]');
     const button = document.createElement('button');
     button.type = 'button';
     figure.querySelector('figcaption').append(button);
@@ -103,9 +103,7 @@
       figure.dataset.frame = step;
       figure.style.setProperty('--progress', step / notes.length);
       figure.classList.toggle('qa2-paused', paused || !visible);
-      for (const item of items) {
-        item.classList.toggle('qa2-later', Number(item.dataset.step) > step);
-      }
+      rows.forEach(row => row.classList.toggle('qa2-later', Number(row.dataset.step) > step));
       notes.forEach((note, i) => note.classList.toggle('qa2-current', i + 1 === step));
       const done = step === notes.length;
       button.textContent = done ? '↻' : paused ? '▶' : 'Ⅱ';
@@ -115,7 +113,7 @@
         timer = setTimeout(() => {
           step++;
           render();
-        }, 2900);
+        }, step === 2 ? 7000 : 4500);
       }
     }
 

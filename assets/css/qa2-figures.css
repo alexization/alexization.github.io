@@ -14,17 +14,21 @@
 .post-content figure img { outline: none; }
 .post-content figure figcaption {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
   margin: 0 0 18px;
-  text-align: left;
+  text-align: center;
   text-wrap: balance;
   color: #212529;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.45;
 }
+.qa2 figcaption:has(button) {
+  position: relative;
+  padding-inline: 42px;
+}
+.qa2 figcaption button { position: absolute; right: 0; }
 .post-content figure:not(.qa2) figcaption, .qa2-note {
   margin: 10px 0 0;
   color: #495057;
@@ -32,16 +36,11 @@
   font-weight: 400;
   line-height: 1.6;
 }
-/* 재현 화면을 대화와 계획 카드로 나누고 하단의 승인 안내는 제외한다. */
-.post-content img[src$="qa2-login-plan.png"] {
-  width: 100%;
-  aspect-ratio: 1070 / 897;
-  object-fit: cover;
-  object-position: top;
-}
-.post-content img.qa2-plan-card {
-  aspect-ratio: 1070 / 806;
-  object-position: center 67.56%;
+.post-content figure:has(.qa2-plan-card) {
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
 }
 .post-content table { font-size: 14px; }
 .post-content :is(th, td) { border: 0; padding: 10px 14px; }
@@ -138,8 +137,8 @@
   transform: scaleX(var(--progress));
   transform-origin: left;
 }
-.qa2-notes span { grid-area: 1 / 1; align-self: center; visibility: hidden; }
-.qa2:not([data-frame]) .qa2-notes span:last-child, .qa2-notes .qa2-current { visibility: visible; }
+.qa2-notes > span { grid-area: 1 / 1; align-self: center; visibility: hidden; }
+.qa2:not([data-frame]) .qa2-notes > span:last-child, .qa2-notes .qa2-current { visibility: visible; }
 .qa2-later { opacity: 0; transform: translateY(5px); }
 .qa2-map .qa2-later, .qa2-track .qa2-later {
   opacity: .2;
@@ -156,7 +155,6 @@
     animation: qa2-press .45s ease-out;
   }
   .qa2-popup[data-frame="2"] .qa2-dialog, .qa2-messages[data-frame="3"] .qa2-dialog { transition-delay: .38s; }
-  .qa2-popup[data-frame="2"] .qa2-common { transition-delay: .55s; }
   .qa2-messages[data-frame="3"] [data-step="3"] { transition-delay: .65s; }
   .qa2-history [data-step]:not(.qa2-later) span:last-child { animation: qa2-append .55s ease-out backwards; }
   .qa2-messages[data-frame="3"] [data-step="3"] span:last-child { animation-delay: .65s; }
@@ -361,12 +359,15 @@
   0%, 12% { top: 0; transform: translateY(0); }
   88%, 100% { top: 100%; transform: translateY(-100%); }
 }
+.post-content details:has(> .qa2-overview) > p {
+  text-align: center;
+  text-wrap: balance;
+}
 .qa2-overview .qa2-notes .qa2-current { animation: none; }
 .qa2-overview .qa2-notes { margin-top: 20px; padding-top: 16px; font-size: 15px; }
 .qa2-overview:not([data-frame]) .qa2-notes span {
   grid-area: auto;
   visibility: visible;
-  text-align: left;
 }
 .qa2-controls:not([hidden]) {
   display: flex;
@@ -396,17 +397,6 @@
 }
 
 .qa2-lookup { align-items: center; grid-template-columns: 2fr 3fr; }
-.qa2-records > div {
-  display: grid;
-  align-items: center;
-  gap: 8px;
-  grid-template-columns: 32% 1fr;
-  text-align: left;
-  padding: 10px 0;
-}
-.qa2-records > div + div { border-top: 1px solid #e9ecef; }
-.qa2-records b { color: var(--ink); }
-.qa2-records span { border-radius: 5px; background: var(--tint); padding: 8px 12px; color: var(--ink); }
 .qa2-lookup .qa2-records > div { grid-template-columns: 1fr 1.15fr; }
 .qa2-lookup .qa2-records span { font: 13px/1.6 var(--font-mono); }
 .qa2 mark { background: transparent; color: #1864ab; font-weight: 700; border-radius: 3px; }
@@ -419,8 +409,11 @@
   transform: scale(.94);
 }
 .qa2-popup:not([data-frame="1"]) .qa2-pair > :first-child .qa2-dialog { opacity: 0; }
-.qa2-common { margin: 14px 0; }
-.qa2-common b, .qa2-popup .qa2-pair > div[class] b { font-family: var(--font-mono); margin-right: 4px; }
+.qa2-popup .qa2-notes { font-size: 14px; }
+.qa2-popup .qa2-notes b { display: block; color: #212529; }
+.qa2-popup .qa2-notes :is(.qa2-common, .qa2-pair) { margin: 10px 0; }
+.qa2-popup .qa2-common { display: block; }
+.qa2-popup .qa2-pair strong { display: grid; place-items: center; }
 
 .qa2-report { text-align: left; text-wrap: wrap; word-break: keep-all; }
 .qa2-report figcaption { border-bottom: 1px solid #e9ecef; padding-bottom: 15px; }
@@ -542,8 +535,8 @@
 
 .post-content .qa2-messages figcaption { margin-bottom: 6px; }
 .qa2-messages { word-break: keep-all; }
-.qa2-messages figcaption + div { color: #495057; text-align: left; }
-.qa2-messages:has(.qa2-later) button, .qa2-history .qa2-later { visibility: hidden; }
+.qa2-messages figcaption + div { color: #495057; }
+.qa2-history .qa2-later { visibility: hidden; }
 .qa2-messages .qa2-screen { max-width: 330px; margin: 14px auto 0; padding-block: 14px; }
 .qa2-messages:not([data-frame="1"], [data-frame="2"]) .qa2-dialog { opacity: 0; }
 .qa2-messages[data-frame="2"] .qa2-dialog div,
@@ -567,7 +560,13 @@
 .qa2-history span { padding: 0; overflow: hidden; }
 .qa2-history span b { display: block; }
 .qa2-history small { font-size: 12px; font-weight: 500; margin-right: 4px; }
-.qa2-history span:not(:last-child) b { background: var(--tint); color: var(--ink); }
+.qa2-history span:not(:last-child) b { background: #f1f3f5; color: #495057; }
+.qa2-history [data-step="4"] span:is(:nth-child(3), :last-child) b:last-child {
+  background: #1864ab;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .qa2-history span:not(:last-child) b + b { border-top: 1px solid #fff; }
 .qa2-history span:last-child b { color: white; background: var(--ink); }
 .qa2-messages .qa2-notes { font-size: 14px; line-height: 1.8; }
@@ -632,7 +631,7 @@
   .qa2-lookup .qa2-screen { max-width: 260px; margin-inline: auto; padding-block: 14px; }
   .qa2-lookup .qa2-records > div { padding: 5px 0; grid-template-columns: 1fr 1.4fr; }
   .qa2-lookup .qa2-records span { padding-inline: 6px; }
-  .qa2-popup .qa2-pair > div[class] b, .qa2-coverage .qa2-pair b { display: block; margin: 0; }
+  .qa2-coverage .qa2-pair b { display: block; margin: 0; }
   .qa2-map > div { gap: 24px; }
   .qa2-map span:last-child::before { left: -19px; }
   .qa2-grades { grid-template-columns: repeat(5, 1fr); }
