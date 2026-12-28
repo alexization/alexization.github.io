@@ -91,7 +91,7 @@
       setupOverview(figure, notes);
       continue;
     }
-    const rows = figure.querySelectorAll('.qa2-history > [data-step]');
+    const rows = figure.querySelectorAll('.qa2-history > [data-step], .qa2-grades > [data-step]');
     const button = document.createElement('button');
     button.type = 'button';
     figure.querySelector('figcaption').append(button);

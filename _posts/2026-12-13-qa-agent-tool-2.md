@@ -1,12 +1,12 @@
 ---
 header:
-  teaser: /assets/images/posts/qa-agent-tool-2-v2.webp
-  og_image: /assets/images/posts/qa-agent-tool-2-v2.webp
-  og_image_alt: "살피 머리 위에 물음표가 떠 있고, 커서가 ‘로그인 실패’ 팝업의 ‘확인’ 버튼을 누른다."
+  teaser: /assets/images/posts/qa-agent-tool-2-v3.webp
+  og_image: /assets/images/posts/qa-agent-tool-2-v3.webp
+  og_image_alt: "돋보기를 든 살피가 열 개 중 세 개만 확인했는데도 ‘통과’가 표시된 화면을 바라봅니다."
 
-title: "QA 에이전트에 검수를 어디까지 맡길 수 있을까? (2)"
+title: "QA 에이전트에게 검수를 어디까지 맡길 수 있을까? (2)"
 series: "AI 에이전트 QA 도구"
-excerpt: "QA 에이전트에게 무엇을 확인할지만 알려 주면 검수 방법은 스스로 정하게 하고 싶었습니다. 로그인 실패 팝업을 예로 들어 어떤 판단을 에이전트에게 맡겼고, QA 서버가 그 판단의 근거를 어떻게 검증했는지 소개합니다."
+excerpt: "실행 모델은 열 개의 등급 중 일곱 개를 확인하지 못했다고 밝히고도 ‘통과’로 판정했습니다. 실행 모델이 검수 방법을 스스로 정하더라도 QA 서버가 누락을 찾아낼 수 있도록 역할을 나눈 과정을 소개합니다."
 
 categories:
   - AI
@@ -23,576 +23,538 @@ toc_sticky: true
 
 permalink: /ai/qa-agent-tool-2/
 date: 2026-12-13 12:00:00 +0900
-last_modified_at: 2026-12-27
+last_modified_at: 2026-12-28
 
 published: true
 ---
 
 <link rel="stylesheet" href="/assets/css/qa2-code.css">
-<link rel="stylesheet" href="/assets/css/qa2-figures.css">
-<script defer src="/assets/js/qa2-figures.js"></script>
+<link rel="stylesheet" href="/assets/css/qa2-grades.css">
+<script defer src="/assets/js/qa2-grades.js"></script>
 
 ![{{ page.header.og_image_alt }}]({{ page.header.teaser }})
 
-저희 팀에서는 기획자, 디자이너, 연구원이 QA를 나눠서 합니다. 제가 동료에게 로그인 기능 검수를 부탁한다면 이렇게 말할 겁니다.
+## 1. 열 개 중 세 개만 확인하고도 통과했습니다
 
-> 등록되지 않은 회원 정보로 로그인을 시도했을 때 실패 안내가 나타나는지, 팝업을 닫은 뒤에도 로그인 화면에 머무르는지 확인해 주세요.
+[지난 글](/ai/qa-agent-tool-1/#qa-시간이-오히려-늘어난-경우도-있었습니다)에서 검수 시간을 줄이기 위해 만든 QA 에이전트를 소개했습니다. 동료가 채팅으로 확인할 내용을 알려 주면 **대화 모델**이 검수 계획을 세웁니다. 동료가 계획을 승인하면 **실행 모델**이 화면을 보고 다음 행동을 정하고, **QA 서버**가 요청에 따라 브라우저를 조작합니다.
 
-이때 회원 번호를 어느 칸에 입력하고 어떤 버튼을 눌러 팝업을 닫을지까지 설명할 필요는 없습니다. 화면을 보면 알 수 있는 일이니까요.
-
-[지난 글](/ai/qa-agent-tool-1/)에서 소개한 QA 에이전트에게도 이렇게 검수를 맡기고 싶었습니다. 그런데 에이전트가 스스로 검수 방법을 정한다면, 마지막에 ‘통과’라는 답을 받았을 때 **무엇을 근거로 그 판단을 믿을 수 있을까요?**
-
-<span id="5-동료와-ai-qa-서버는-각각-무엇을-책임지도록-했을까" aria-hidden="true"></span>
-
-<span id="1-동료와-ai-qa-서버는-각각-무엇을-책임져야-할까" aria-hidden="true"></span>
-
-<span id="1-동료와-llm-qa-서버는-각각-무엇을-책임져야-할까" aria-hidden="true"></span>
-<span id="1-검수-계획과-실행-기록은-누가-맡을까" aria-hidden="true"></span>
-
-## 1. 검수 과정에서 무엇을 에이전트에게 맡길까?
-
-앞선 요청은 브라우저 자동화 테스트 코드로도 처리할 수 있습니다. 등록되지 않은 회원 정보로 로그인을 시도하고, 실패 안내가 나타나는지 검사한 뒤 팝업을 닫고 로그인 입력칸이 남아 있는지 확인하면 됩니다.
-
-그런데 같은 로그인 기능을 검수해도 실패 안내 문구만 확인하면 될 때가 있고, 팝업을 닫은 뒤의 화면까지 봐야 할 때도 있습니다. 요청이 달라질 때마다 제가 테스트 코드를 새로 작성해야 한다면 그만큼 검수 시작이 늦어집니다.
-
-두 요청에서 **로그인을 시도하는 절차는 같고, 그 뒤에 확인할 내용은 다릅니다.** 그래서 회원 번호와 이름을 입력하고 로그인 버튼을 누르는 일은 QA 서버에 전용 함수로 구현했습니다. 로그인 결과로 어떤 화면이 나타났는지 살펴보고 요청에 따라 다음 행동을 고르는 일은 에이전트에게 맡겼습니다.
-
-그렇다면 에이전트는 실패 안내를 읽고 검수를 마쳐도 되는지, 팝업을 닫고 다음 화면까지 봐야 하는지 어떻게 알 수 있을까요?
-
-저는 QA 에이전트를 만들 때 대규모 언어 모델인 Claude에 두 가지 역할을 맡겼습니다.
-
-**대화 모델**은 요청자와 대화하며 무엇을 확인할지 검수 계획으로 정리합니다. 요청자가 계획을 승인하면 **실행 모델**은 그 계획과 실제 화면을 보고 QA 서버에 필요한 조작을 요청합니다. 서버는 브라우저를 조작하고 그 결과를 기록해 실행 모델에 돌려줍니다.
-
-<span id="동료는-무엇을-확인할지-결정합니다" aria-hidden="true"></span>
-<span id="ai는-어떻게-검수할지-결정하고-화면을-해석합니다" aria-hidden="true"></span>
-<span id="qa-서버는-도구를-실행하고-판정의-근거를-검사합니다" aria-hidden="true"></span>
-
-<figure class="qa2" markdown="0">
-  <figcaption>로그인 실패 안내를 검수할 때의 역할 분담</figcaption>
-  <div class="qa2-map">
-    <div><span>어디까지 확인할까?</span><span><b>검수 요청자</b><br>팝업을 닫은 뒤까지 확인하는 계획을 승인</span></div>
-    <div><span>무엇을 계획에 담을까?</span><span><b>대화 모델</b><br>실패 안내와 팝업을 닫은 뒤의 화면을 검수 항목으로 정리</span></div>
-    <div><span>어떤 행동을 요청할까?</span><span><b>실행 모델</b><br>‘확인’ 버튼 클릭을 요청하고 클릭 후 화면을 해석</span></div>
-    <div><span>무엇을 실행하고 기록할까?</span><span><b>QA 서버</b><br>버튼을 누르고 화면을 읽어 각각의 결과를 기록</span></div>
+<figure class="qg" data-motion="long" markdown="0">
+  <figcaption>검수 요청부터 판정까지</figcaption>
+  <div class="route">
+    <b>동료</b>
+    <div><span class="out" data-on="1">검수 요청 →</span><span class="back" data-on="1">← 계획 제안</span></div>
+    <b>대화 모델</b>
   </div>
-</figure>
-
-<span id="1-동료에게-어디까지-묻고-에이전트에게-무엇을-맡길까" aria-hidden="true"></span>
-<span id="1-동료의-요청을-어떻게-검수-계획으로-만들까" aria-hidden="true"></span>
-
-<span id="2-동료의-요청을-어떻게-검수-계획으로-만들까" aria-hidden="true"></span>
-<span id="2-검수-요청을-어떻게-계획으로-구체화할까" aria-hidden="true"></span>
-
-## 2. 검수할 내용을 어떻게 전달할까?
-
-검수 계획을 세울 때 **대화 모델이 미리 물어봐야 할 정보와 실행 모델이 화면에서 직접 찾을 수 있는 정보**를 구분했습니다.
-
-저희 수학 학습 서비스에서는 회원 번호와 이름으로 로그인합니다. 로그인 실패를 검수할 때도 실행 모델은 대화에서 전달받은 회원 정보만 사용합니다. 요청에 회원 정보가 빠져 있으면 대화 모델이 계획을 세우기 전에 어떤 회원 번호와 이름을 쓸지 묻습니다.
-
-등록되지 않은 회원 정보로 로그인을 시도하면 ‘로그인 실패’라는 안내 문구와 ‘확인’ 버튼이 있는 팝업이 나타납니다. 팝업을 닫은 뒤에도 로그인 화면에 머무르는지 확인하려면 이 버튼을 눌러야 합니다.
-
-그렇다면 회원 정보를 물어볼 때 “로그인 실패 팝업은 어떤 버튼을 눌러 닫나요?”라는 질문도 해야 할까요?
-
-버튼 이름을 모르면 이 질문에 답하려고 직접 로그인을 시도해 실패 안내 팝업을 띄워 봐야 할 수도 있습니다. 검수를 맡기기 위해 검수 과정의 일부를 직접 수행해야 하는 셈입니다.
-
-그래서 검수에 사용할 회원 정보는 대화 모델이 미리 묻고, 팝업을 닫을 버튼은 실행 모델이 검수 도중에 화면을 보고 찾도록 했습니다.
-
-<span id="대화에서-정한-내용을-어떻게-실행-모델에-넘길까" aria-hidden="true"></span>
-
-<span id="검수-계획을-왜-동료에게-승인받도록-했을까" aria-hidden="true"></span>
-
-### 검수를 시작하기 전에 왜 계획을 승인받을까?
-
-처음에는 실패 안내가 나타나는지만 확인해 달라고 했다가 대화 도중에 팝업을 닫은 뒤의 화면까지 봐 달라고 덧붙일 수도 있습니다. 대화 전체를 그대로 넘기면 실행 모델은 대화를 다시 해석해 최종적으로 무엇을 확인해야 하는지 판단해야 합니다.
-
-그래서 대화 모델이 최종 합의한 내용을 검수 계획으로 정리하고, QA 서버가 대화 원문 대신 이 계획을 실행 모델에 전달하도록 했습니다.
-
-이렇게 하면 대화 모델이 계획에서 빠뜨린 요청은 실행 모델이 알 길이 없습니다. 계획에 실패 안내를 확인하라는 내용만 담겼다면 실행 모델은 안내 문구를 읽고 검수를 마쳐도 계획을 그대로 따른 셈입니다.
-
-그래서 요청한 내용이 빠짐없이 반영됐는지 실행 전에 확인할 수 있도록 **검수 순서와 확인할 항목, 기대 결과**를 카드에 담았습니다.
-
-![로그인 실패 안내를 요청한 뒤, 팝업을 닫아도 로그인 화면에 남는지 추가로 묻습니다. 살피는 실패 안내를 기록하는 2단계와 팝업을 닫은 뒤의 화면을 확인하는 3단계를 계획에 담았습니다.](/assets/images/posts/qa2-login-plan.png "본문에 맞춰 재구성한 대화와 검수 계획입니다. 추가 요청과 그에 해당하는 3단계를 노란색으로 표시했습니다."){: .qa2-plan-card }
-
-카드의 3단계와 두 번째 기대 결과를 보면, 팝업을 닫은 뒤에도 로그인 화면에 머물러야 한다는 조건이 담겨 있습니다. 어떤 버튼을 눌러 팝업을 닫을지는 실행 모델이 화면을 보고 정합니다.
-
-<span id="2-모델이-테스트를-시작하겠다고-하면-실행해도-될까" aria-hidden="true"></span>
-<span id="2-모델이-검수를-시작하겠다고-하면-실행해도-될까" aria-hidden="true"></span>
-<span id="시작하지-마라고-했는데-모델이-실행을-요청한다면" aria-hidden="true"></span>
-<span id="계획을-바꿔서-바로-시작해-달라고-한다면" aria-hidden="true"></span>
-
-빠진 내용이 있다면 채팅으로 수정을 요청할 수 있습니다. ‘승인하고 실행’을 누르면 QA 서버는 이 카드에 담긴 계획을 실행 모델에 전달합니다.
-
-<span id="4-모델은-어떻게-브라우저를-조작할까" aria-hidden="true"></span>
-<span id="3-버튼을-누르는-데-성공하면-테스트도-성공한-걸까" aria-hidden="true"></span>
-<span id="3-버튼을-누르면-검수를-마쳐도-될까" aria-hidden="true"></span>
-<span id="2-버튼을-누르면-검수를-마쳐도-될까" aria-hidden="true"></span>
-<span id="2-에이전트는-어떻게-검수-계획을-수행할까" aria-hidden="true"></span>
-<span id="2-에이전트는-어떻게-브라우저를-조작하고-결과를-확인할까" aria-hidden="true"></span>
-
-<span id="3-ai가-제출한-검수-결과를-어떻게-검증할까" aria-hidden="true"></span>
-
-<span id="3-ai는-어떻게-검수를-수행하고-qa-서버는-그-결과를-어떻게-검증할까" aria-hidden="true"></span>
-<span id="3-실행-모델은-어떻게-검수를-수행하고-qa-서버는-그-결과를-어떻게-검증할까" aria-hidden="true"></span>
-
-## 3. 에이전트는 어떻게 스스로 검수를 수행할까?
-
-이번 계획의 첫 단계는 등록되지 않은 회원 정보로 로그인을 시도하는 일입니다. 실행 모델이 QA 서버에 로그인을 요청하면 서버가 앞서 만든 로그인 전용 함수를 실행합니다. 실패 안내가 나타났는지 확인하려면 실행 모델은 그 직후의 화면을 봐야 합니다.
-
-브라우저 자동화 라이브러리인 Playwright를 이용해 QA 서버에 화면을 읽는 `look`, 버튼을 누르는 `click`, 화면을 촬영하는 `screenshot` 등의 함수를 만들었습니다. 이렇게 실행 모델이 QA 서버에 호출을 요청할 수 있는 함수를 [**도구**](https://platform.claude.com/docs/ko/agents-and-tools/tool-use/overview)라고 합니다.
-
-로그인을 시도한 뒤 실행 모델이 `look`의 응답에서 ‘로그인 실패’ 문구와 ‘확인’ 버튼을 찾았다고 해 보겠습니다. 이어서 팝업을 닫기 위해 `click`을 요청하면 QA 서버는 클릭을 완료했다고 답합니다.
-
-<figure class="qa2 qa2-motion qa2-popup" markdown="0">
-  <figcaption>‘확인’ 버튼을 눌렀다는 사실만으로 팝업이 닫혔는지 알 수 있을까?</figcaption>
-  <div class="qa2-pair">
-    <div><b>정상 동작</b>
-      <div class="qa2-screen" aria-hidden="true">
-        <span>회원 번호</span><span>이름</span><b>로그인</b>
-        <div class="qa2-dialog"><div>로그인 실패<b>확인</b></div></div>
-      </div>
+  <div class="down" data-on="2">↓　동료가 계획 승인</div>
+  <div class="loop">
+    <div class="route">
+      <b data-on="3 5">실행 모델</b>
+      <div><span class="out" data-on="3">조작 요청 →</span><span class="back" data-on="5">← 실행 결과</span></div>
+      <b data-on="4">QA 서버</b>
     </div>
-    <div><b>버그가 있는 경우</b>
-      <div class="qa2-screen" aria-hidden="true">
-        <span>회원 번호</span><span>이름</span><b>로그인</b>
-        <div class="qa2-dialog"><div>로그인 실패<b>확인</b></div></div>
-      </div>
+    <div class="browser" data-on="4">↕　브라우저 조작</div>
+  </div>
+  <div class="down" data-on="6">↓　실행 모델이 판정 제출</div>
+  <div class="steps">
+    <span>동료가 확인할 내용을 말하면 대화 모델이 계획을 제안합니다.</span>
+    <span>동료가 계획을 승인하면 실행 모델이 검수를 시작합니다.</span>
+    <span>실행 모델이 화면을 보고 QA 서버에 필요한 조작을 요청합니다.</span>
+    <span>QA 서버가 브라우저에서 요청받은 작업을 수행합니다.</span>
+    <span>실행 모델은 결과를 보고 필요하면 다음 조작을 요청합니다.</span>
+    <span>검수를 마치면 실행 모델이 판정을 제출합니다.</span>
+  </div>
+</figure>
+
+그런데 한 동료는 QA 에이전트에게 검수를 맡기고 나서 오히려 시간이 더 걸렸다고 했습니다. 일부 조건이 검수에서 빠진 탓에 실행 기록을 살펴보고 나머지는 직접 검수해야 했기 때문입니다.
+
+저도 QA 에이전트를 평가하던 중 비슷한 문제를 발견했습니다.
+
+> 수학 학습 서비스에서 체험회원 가입할 때 등급 선택이 정책대로 동작하는지 확인해 줘.
+
+저희 서비스에서는 무료 체험을 시작할 때 출생연도에 따라 학습 등급을 추천합니다. 화면을 좌우로 넘기면 A부터 J까지 열 개의 등급 카드를 볼 수 있고, 추천 여부와 관계없이 원하는 등급을 선택할 수 있습니다.
+
+<figure class="qg" markdown="0">
+  <figcaption>체험 등급 선택 예시</figcaption>
+  <div class="cards choice" aria-hidden="true">
+    <span>←</span>
+    <b class="picked">F</b>
+    <b><small>추천</small>G</b>
+    <b><small>추천</small>H</b>
+    <span>→</span>
+  </div>
+  <div class="note">G와 H를 추천받아도 F를 선택할 수 있습니다. 빨간 테두리는 현재 선택한 등급을 뜻합니다.</div>
+</figure>
+
+대화 모델은 이 정책을 바탕으로 검수 계획을 세웠습니다. 그중에는 **A부터 J까지 열 개의 등급 카드를 하나씩 눌러 실제로 선택할 수 있는지 확인하는 일**도 포함돼 있었습니다.
+
+그런데 계획을 승인하고 검수를 시작하자 실행 모델은 B, J, G 세 개만 확인하고 검수를 마쳤습니다. 나머지 일곱 개는 확인하지 못했다고 스스로 밝혔는데도 최종 판정은 **‘통과’**였습니다.
+
+{% assign grades = "A,B,C,D,E,F,G,H,I,J" | split: "," %}
+{% capture three %}<div class="tiles" aria-hidden="true">{% for g in grades %}<span{% if 'BJG' contains g %} class="checked"{% endif %}>{{ g }}</span>{% endfor %}</div>{% endcapture %}
+
+<figure class="qg" data-motion="short" markdown="0">
+  <figcaption>열 개를 모두 선택해 보기로 한 검수</figcaption>
+  <div class="deck" aria-hidden="true">
+    <div class="cards" data-show="1"><b>A</b><b>B</b><b>C</b></div>
+    <div class="cards" data-show="2"><b>A</b><b class="picked">B</b><b>C</b></div>
+    <div class="cards" data-show="3"><b>I</b><b class="picked">J</b></div>
+    <div class="cards" data-show="4 5"><b>F</b><b class="picked">G</b><b>H</b></div>
+  </div>
+  <div class="label">지금까지 직접 선택한 등급</div>
+  <div class="tiles" aria-hidden="true">
+    <span>A</span><span class="checked" data-from="2">B</span><span>C</span><span>D</span><span>E</span>
+    <span>F</span><span class="checked" data-from="4">G</span><span>H</span><span>I</span><span class="checked" data-from="3">J</span>
+  </div>
+  <div class="result warn" data-from="5">3 / 10 확인　·　실행 모델의 판정 <b>통과</b></div>
+  <div class="steps">
+    <span>계획에 포함된 등급은 A부터 J까지 열 개입니다.</span>
+    <span>B를 선택했습니다. 아홉 개가 남았습니다.</span>
+    <span>J를 선택했습니다. 여덟 개가 남았습니다.</span>
+    <span>G까지 선택한 뒤 일곱 개를 남겨 두고 검수를 마쳤습니다.</span>
+    <span>실행 모델은 미확인 등급을 보고하고도 통과로 판정했습니다.</span>
+  </div>
+  <div class="note">당시 검수 결과와 녹화 판독 기록을 바탕으로 재구성했습니다.</div>
+</figure>
+
+실행 모델은 어떤 등급을 확인하지 못했는지까지 알고 있었는데 왜 ‘통과’라고 판정했을까요?
+
+## 2. 검수 기준을 더 명확하게 전달하면 해결될까?
+
+처음에는 실행 모델에 내린 지시가 충분하지 않았다고 생각했습니다. 기존 프롬프트에는 확인한 것과 확인하지 못한 것을 나눠 적으라고 돼 있었습니다. 실행 모델은 일곱 개의 등급을 확인하지 못했다고 밝혔으니 이 지시를 지킨 셈입니다.
+
+다만 필수 항목을 하나라도 확인하지 못했을 때 어떤 판정을 내려야 하는지는 정해 두지 않았습니다. 그렇다면 판정 기준까지 명확하게 알려 주면 문제가 해결되지 않을까요?
+
+<figure class="qg" markdown="0">
+  <figcaption>실행 모델의 프롬프트에 한 문장을 추가했습니다</figcaption>
+  <div class="line"><b>기존 지시</b><span>확인한 것과 확인하지 못한 것을 나눠 적는다.</span></div>
+  <div class="line good"><b>＋ 추가한 지시</b><span>필수 검증 항목 중 확인하지 못한 항목이 하나라도 있으면 통과로 판정하지 않는다.</span></div>
+</figure>
+
+이 문장 하나가 검수 결과에 어떤 영향을 주는지 확인하기 위해 이미 승인한 검수 계획 두 건을 그대로 사용했습니다. 두 계획에는 모두 열 개의 등급을 하나씩 선택해 보는 절차가 포함돼 있었습니다. 각 계획을 기존 프롬프트와 새 프롬프트로 세 번씩 실행했습니다.
+
+녹화 영상에서 열 개의 등급을 모두 선택했는지, 일부만 선택하고도 실행 모델이 ‘통과’로 판정한 경우가 있는지 확인했습니다. 첫 비교에서는 잘못된 통과가 줄어든 것처럼 보여, 두 계획 중 하나를 골라 기존 지시와 새 지시로 세 번씩 더 실행했습니다.
+
+<figure class="qg" markdown="0">
+  <figcaption>프롬프트를 바꾸자 검수 결과도 달라졌을까?</figcaption>
+  <div class="chart">
+    <b>열 개 모두 선택</b><small>첫 비교 · 계획 두 건</small>
+    <div>변경 전 <span aria-hidden="true">○○○○○○</span><strong>0 / 6회</strong></div>
+    <div>변경 후 <span aria-hidden="true"><i>●●</i>○○○○</span><strong>2 / 6회</strong></div>
+  </div>
+  <div class="chart errors">
+    <b>일부만 선택하고 통과</b><small>첫 비교 · 계획 두 건</small>
+    <div>변경 전 <span aria-hidden="true"><i>●●●●●</i>○</span><strong>5 / 6회</strong></div>
+    <div>변경 후 <span aria-hidden="true"><i>●●●</i>○○○</span><strong>3 / 6회</strong></div>
+    <small>추가 비교 · 앞선 계획 중 한 건</small>
+    <div>변경 전 <span aria-hidden="true"><i>●●</i>○</span><strong>2 / 3회</strong></div>
+    <div>변경 후 <span aria-hidden="true"><i>●●●</i></span><strong>3 / 3회</strong></div>
+  </div>
+  <div class="note">채운 점은 해당 조건에 맞는 검수 횟수입니다. 점의 위치는 실행 순서와 무관합니다.</div>
+</figure>
+
+추가 비교에서는 새 지시를 줬는데도 세 번 모두 일부 등급만 선택한 채 통과했습니다. 적어도 이 문장만으로는 모든 등급을 확인하기 전에 통과하는 일을 막을 수 없었습니다.
+
+여기서 한 가지 의문이 들었습니다. 실행 모델이 카드를 눌러 달라고 요청하면 브라우저에서 직접 누르는 쪽은 QA 서버입니다. 그렇다면 서버는 이미 어떤 등급을 확인했는지 알고 있지 않을까요?
+
+실행 기록을 살펴보니 서버에는 클릭이 성공했다는 기록이 남아 있었습니다. 하지만 어떤 카드를 눌렀을 때 실제로 그 등급이 선택됐는지는 기록하지 않았습니다. 열 개를 다 확인했는지는 결국 실행 모델의 보고에 의존하고 있었습니다.
+
+<figure class="qg" data-motion="short" markdown="0">
+  <figcaption>서버에 ‘클릭 성공’만 남았다면?</figcaption>
+  <div class="result" data-on="1">A가 선택된 상태에서 B 클릭</div>
+  <div class="down" data-on="2">↓　서버 기록　<b>클릭 성공</b></div>
+  <div class="pair">
+    <div class="panel">
+      <div class="cards"><b class="picked">A</b><b>B</b></div>
+      <b data-from="3">A에 그대로 머묾</b>
+    </div>
+    <div class="panel">
+      <div class="cards"><b data-pick="1 2">A</b><b data-pick="3" class="picked">B</b></div>
+      <b data-from="3">B로 이동</b>
     </div>
   </div>
-  <div class="qa2-notes" aria-live="polite" aria-atomic="true">
-    <span>
-      <b>① 클릭 전 화면 읽기 · look</b>
-      <strong class="qa2-common">두 화면 모두 ‘로그인 실패’ 문구와 ‘확인’ 버튼이 보입니다.</strong>
-      실행 모델이 팝업을 닫기 위해 ‘확인’ 버튼을 찾았습니다.
-    </span>
-    <span>
-      <b>② ‘확인’ 버튼 누르기 · click</b>
-      <strong class="qa2-common">두 경우 모두 서버가 클릭을 완료했다고 답했습니다.</strong>
-      우리 눈에는 차이가 보이지만, 실행 모델은 아직 팝업이 닫혔는지 모릅니다.
-    </span>
-    <span>
-      <b>③ 클릭 후 화면 다시 읽기 · look</b>
-      <span class="qa2-pair">
-        <strong class="qa2-good">로그인 화면만 보입니다.</strong>
-        <strong class="qa2-bad">‘로그인 실패’ 팝업이 여전히 보입니다.</strong>
-      </span>
-      클릭을 완료했다는 응답은 같았지만, 화면을 다시 읽어 보니 정상 동작 예시에서만 팝업이 닫혔습니다.
-    </span>
+  <div class="steps">
+    <span>두 화면 모두 처음에는 A가 선택돼 있습니다.</span>
+    <span>두 경우 모두 B를 누르는 동작은 성공했습니다.</span>
+    <span>클릭 기록만으로는 어느 화면에서 B가 선택됐는지 구분할 수 없습니다.</span>
+  </div>
+  <div class="note">클릭과 선택의 차이를 설명하기 위해 가정한 두 상황입니다.</div>
+</figure>
+
+이렇게 보니 해결할 문제가 두 가지였습니다. 먼저 **등급을 빠뜨리지 않고 선택할 방법**이 필요했습니다. 그래도 실행 모델이 도중에 검수를 마친다면 **확인하지 못한 등급이 남은 채로 통과하는 일**은 서버가 막을 수 있어야 했습니다.
+
+<span id="1-검수-과정에서-무엇을-에이전트에게-맡길까" aria-hidden="true"></span>
+
+<span id="3-에이전트에게-어디까지-맡겨야-할까" aria-hidden="true"></span>
+
+## 3. 실행 모델과 QA 서버는 어떤 일을 나눠 맡을까?
+
+등급 카드 열 개를 차례로 누르고 선택 상태가 바뀌는지 확인하는 일은 브라우저 자동화 테스트 코드로도 구현할 수 있습니다. 매번 같은 절차를 수행해야 하는 이번 검수에는 오히려 잘 맞는 방법이었습니다.
+
+그렇다면 모든 검수를 이런 식으로 구현하면 어떨까요?
+
+같은 화면이라도 오늘은 추천 등급에 표시되는 안내 문구를, 내일은 추천받지 않은 등급의 선택 여부를 확인하고 싶을 수 있습니다. 기존 테스트가 다루지 않는 요청이라면 제가 코드를 새로 작성한 뒤에야 검수를 시작할 수 있습니다.
+
+<figure class="qg" markdown="0">
+  <figcaption>같은 화면에서 무엇을 확인할까?</figcaption>
+  <div class="pair stack">
+    <div class="panel">
+      <b>오늘은 추천 문구를 확인합니다</b>
+      <div class="cards"><b>F</b><b><small class="focus">기초를 꼼꼼히 다져 봐요.</small>G</b></div>
+      <div>추천받은 G에 안내 문구가 보이나요?</div>
+    </div>
+    <div class="panel">
+      <b>내일은 선택 동작을 확인합니다</b>
+      <div class="cards"><b class="picked">F</b><b><small>기초를 꼼꼼히 다져 봐요.</small>G</b></div>
+      <div>추천받지 않은 F도 선택할 수 있나요?</div>
+    </div>
+  </div>
+  <div class="note">같은 등급 선택 화면에서 확인하려는 부분을 각각 강조한 예시입니다.</div>
+</figure>
+
+평소 쓰는 말로 검수를 요청하면 실행 모델이 그때그때 화면을 보고 검수 방법을 정하도록 한 것도 이런 기다림을 줄이기 위해서였습니다. 이 장점을 유지하면서도 빠뜨린 항목을 걸러내려면 어떤 일을 서버가 맡아야 할지 정해야 했습니다.
+
+<span id="검수를-시작하기-전에-왜-계획을-승인받을까" aria-hidden="true"></span>
+
+<span id="어디까지-확인할지는-요청자와-정했습니다" aria-hidden="true"></span>
+
+### 어디까지 확인할지는 동료와 정했습니다
+
+가령 추천받지 않은 B등급을 눌렀더니 선택됐다고 해 보겠습니다. 이 결과만으로도 검수를 마칠 수 있을까요?
+
+<figure class="qg" markdown="0">
+  <figcaption>추천받지 않은 B등급 하나를 선택해 봤다면?</figcaption>
+  <div class="tiles" aria-hidden="true">{% for g in grades %}<span{% if g == 'B' %} class="checked"{% endif %}>{{ g }}</span>{% endfor %}</div>
+  <div class="pair stack">
+    <div class="panel">추천 등급만 선택할 수 있나요?<div class="path good">아니요</div>B도 선택할 수 있었습니다.</div>
+    <div class="panel">열 개 모두 선택할 수 있나요?<div class="path warn">아직 알 수 없습니다</div>나머지 아홉 개를 확인해야 합니다.</div>
   </div>
 </figure>
 
-`click`의 응답에는 버튼을 누른 뒤 화면에 무엇이 남았는지 담겨 있지 않습니다. 그래서 실행 모델은 `look`을 다시 요청해 화면에 남은 문구와 버튼 이름을 확인합니다.
+같은 결과로도 질문에 따라 답할 수 있는 범위가 달라집니다. 그래서 대화 모델이 검수할 항목과 기대 결과를 계획으로 정리하면, 동료가 그 내용을 확인하고 승인하도록 했습니다.
 
-이렇게 **실행 모델이 관찰한 결과를 바탕으로 다음 행동을 고르고, QA 서버가 그 행동을 실행해 결과를 돌려주는 과정**을 반복하는 구조를 [에이전트 루프(Agent Loop)](https://platform.claude.com/docs/ko/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools)라고 합니다.
-
-<span id="실행-모델은-이전에-확인한-내용을-어떻게-기억할까" aria-hidden="true"></span>
-<span id="화면을-읽은-시점과-판정을-작성한-시점" aria-hidden="true"></span>
-
-<span id="모델은-화면을-보고-나서-통과를-결정했을까" aria-hidden="true"></span>
-
-<span id="실행-모델은-화면을-보고-나서-통과를-결정했을까" aria-hidden="true"></span>
-
-### 실행 모델은 이전에 수행한 작업과 그 결과를 어떻게 알 수 있을까?
-
-로그인 실패 팝업이 닫혔는지 판단하려면 실행 모델은 ‘확인’ 버튼을 누르기 전과 후의 화면을 비교해야 합니다. 그런데 두 화면의 조회 결과는 서로 다른 호출에서 전달됩니다.
-
-QA 서버는 Claude의 [Messages API](https://platform.claude.com/docs/ko/build-with-claude/working-with-messages)로 실행 모델을 호출할 때마다 승인한 계획과 그동안 주고받은 메시지를 함께 보냅니다. 이 메시지에는 도구 실행 요청과 서버가 돌려준 결과도 담겨 있습니다.
-
-예를 들어 실행 모델이 화면 조회를 요청하면 서버는 브라우저에서 읽은 내용을 메시지에 추가해 **다음 호출에서** 전달합니다. 덕분에 실행 모델은 클릭 후 화면과 함께 앞서 확인한 실패 안내와 클릭 기록도 볼 수 있습니다.
-
-<figure class="qa2 qa2-motion qa2-messages" markdown="0">
-  <figcaption>QA 서버가 실행 모델에 보내는 메시지</figcaption>
-  <div>승인한 계획과 로그인 시도까지의 메시지는 ‘기존 기록’으로 묶었습니다.</div>
-  <div class="qa2-key"><b>실행 모델의 요청</b><b>서버의 실행 결과</b></div>
-  <div class="qa2-history">
-    <div data-step="1"><b>1차 호출</b><span class="qa2-neutral">기존 기록</span></div>
-    <div data-step="2"><b>2차 호출</b><span class="qa2-neutral">기존 기록</span><span><b>look</b><b>실패 안내</b></span></div>
-    <div data-step="3"><b>3차 호출</b><span class="qa2-neutral">기존 기록</span><span><b>look</b><b>실패 안내</b></span><span><b>click</b><b>클릭 완료</b></span></div>
-    <div data-step="4"><b>4차 호출</b><span class="qa2-neutral">기존 기록</span><span><b>look</b><b>실패 안내</b></span><span><b>click</b><b>클릭 완료</b></span><span><b>look</b><b>로그인 화면</b></span></div>
-  </div>
-  <div class="qa2-notes" aria-live="polite" aria-atomic="true">
-    <span>① 로그인 시도 기록을 받은 실행 모델이 실패 안내가 떴는지 확인하려고 look을 요청합니다.</span>
-    <span>② 첫 번째 조회 결과에서 ‘로그인 실패’ 문구와 ‘확인’ 버튼을 본 실행 모델이 click을 요청합니다.</span>
-    <span>③ 클릭을 완료했다는 응답만으로는 팝업이 닫혔는지 알 수 없어 실행 모델이 다시 look을 요청합니다.</span>
-    <span>④ 실행 모델이 두 조회 결과를 비교합니다. 실패 안내가 떴고 ‘확인’을 누른 뒤에는 로그인 화면만 남아 있어 ‘통과’를 제출합니다.</span>
-  </div>
+<figure markdown="0">
+  <img class="qa2-plan-card" src="/assets/images/posts/qa2-grade-plan.png" alt="2016년생 기준으로 등급만 확인하고 가입은 완료하지 말라는 요청입니다. 대화 모델이 작성한 계획에서 A부터 J까지 모든 카드를 하나씩 눌러 보는 단계와 가입 전에 멈추는 단계가 강조돼 있습니다.">
+  <figcaption>당시 대화와 승인한 검수 계획을 간추려 QA 도구 화면에 재구성했습니다.</figcaption>
 </figure>
 
-### 실행 모델은 무엇을 기준으로 검수 결과를 결정할까?
+이 계획을 승인하면 실행 모델은 화면을 보고 어떤 등급부터 누를지 정할 수 있지만, 열 개 중 세 개만 확인하고도 충분하다고 판단해서는 안 됩니다.
 
-이번 검수에서는 **로그인에 실패해야 검수를 통과할 수 있습니다.** 등록되지 않은 회원 정보로 로그인을 시도했으니 실패 안내가 나타나야 하고, ‘확인’을 누르면 팝업만 닫힌 채 로그인 화면에 머물러야 합니다.
+<span id="3-에이전트는-어떻게-스스로-검수를-수행할까" aria-hidden="true"></span>
 
-‘확인’을 누른 뒤 화면을 다시 읽으려다 오류가 발생했다면 어떨까요? 팝업이 닫혔는지 알 수 없으니 버튼이 제대로 작동하지 않았다고 결론 내리기도 어렵습니다.
+### 어떤 작업에 전용 도구를 만들까?
 
-서비스가 기대와 다르게 동작한 경우와 QA 에이전트가 검수를 끝까지 수행하지 못한 경우를 구분하고 싶었습니다. 그래서 실행 모델이 다음 세 가지 중 하나로 검수 결과를 제출하도록 했습니다.
+실행 모델이 QA 서버에 호출을 요청할 수 있는 함수를 [**도구**](https://platform.claude.com/docs/ko/agents-and-tools/tool-use/overview)라고 합니다. 저는 브라우저 자동화 라이브러리인 Playwright로 화면 구조를 읽는 `look`과 버튼을 누르는 `click`을 직접 만들어 QA 서버에 등록했습니다.
 
-| ‘확인’을 누른 뒤 관찰한 결과 | 판정 |
-| --- | --- |
-| 팝업이 사라지고 로그인 화면에 남았다 | 통과 (`pass`) |
-| 팝업이 그대로 남아 있었다 | 실패 (`fail`) |
-| 이후 화면을 읽을 수 없었다 | 판정 불가 (`partial`) |
+두 도구는 등급 선택 화면 외에도 여러 화면에서 쓸 수 있어 이 글에서는 **범용 도구**라고 부르겠습니다. 예를 들어 예상하지 못한 안내가 나타나면 실행 모델은 `look`으로 안내를 읽고 어떤 버튼을 누를지 정한 뒤 `click`을 요청할 수 있습니다.
+
+<figure class="qg" data-motion="long" markdown="0">
+  <figcaption>범용 도구로 B등급 선택을 확인하는 과정</figcaption>
+  <div class="actors"><b>실행 모델</b><b>QA 서버</b></div>
+  <div class="exchange">
+    <div class="send" data-on="1">look　화면 읽기</div>
+    <div class="reply" data-on="2">B등급 버튼 정보</div>
+    <div class="send" data-on="3">click　B등급 누르기</div>
+    <div class="reply" data-on="4">클릭 성공</div>
+    <div class="send" data-on="5">look　다시 읽기</div>
+    <div class="reply" data-on="6">B등급 선택됨</div>
+  </div>
+  <div class="label">브라우저 화면</div>
+  <div class="cards"><b data-pick="1 2 3">A<small>5까지의 수</small></b><b class="picked" data-pick="4 5 6">B<small>9까지의 수</small></b></div>
+  <div class="steps">
+    <span>실행 모델이 화면에 어떤 요소가 있는지 묻습니다.</span>
+    <span>서버가 돌려준 화면 구조에서 B등급 버튼을 찾습니다.</span>
+    <span>실행 모델이 B등급 버튼을 눌러 달라고 요청합니다.</span>
+    <span>QA 서버가 버튼을 눌렀습니다. 실행 모델은 클릭 성공만 전달받습니다.</span>
+    <span>실행 모델이 선택 표시가 바뀌었는지 확인하기 위해 화면을 다시 요청합니다.</span>
+    <span>실행 모델이 새 화면에서 B등급의 선택 상태를 확인합니다.</span>
+  </div>
+</figure>
 
 <div class="fold-card" markdown="1">
-<details markdown="1">
-  <summary class="fold-card__summary" markdown="0">
+  <details markdown="1">
+  <summary markdown="0" class="fold-card__summary">
     <span class="fold-card__row">
-      <span class="fold-card__name">실행 모델은 어떻게 정해진 형식으로 검수 결과를 제출할까?</span>
+      <span class="fold-card__name"><code>look</code>과 <code>click</code>의 정의와 호출 예시 보기</span>
       <svg class="fold-card__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </span>
   </summary>
 
-실행 모델이 검수 결과를 문장으로만 작성하면 QA 서버는 매번 그 문장을 해석해 판정을 알아내야 합니다. 그래서 검수를 마칠 때 `finish`라는 도구로 판정(`verdict`)과 요약(`summary`)을 나눠 제출하도록 했습니다.
+**도구 정의**
 
-아래는 `finish` 도구의 입력 형식을 정의한 코드를 간추린 것입니다.
+QA 서버가 실행 모델에 전달한 두 도구의 정의를 간추리면 다음과 같습니다.
 
-```typescript
-input_schema: {
-  type: 'object',
-  properties: {
-    verdict: {
-      type: 'string',
-      enum: ['pass', 'fail', 'partial'],
-    },
-    summary: { type: 'string' },
+```json
+[
+  {
+    "name": "look",
+    "description": "화면 구조를 읽는다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
   },
-  required: ['verdict', 'summary'],
-}
+  {
+    "name": "click",
+    "description": "요소를 찾아 누른다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "role": {"type": "string"},
+        "name": {"type": "string"},
+        "caption": {"type": "string"}
+      },
+      "required": ["caption"]
+    }
+  }
+]
 ```
 
-`enum`으로 판정에 쓸 수 있는 값을 세 가지로 제한하고, `required`로 판정과 요약을 모두 필수 항목으로 지정했습니다. 예를 들어 로그인 실패 팝업이 정상적으로 닫혔다면 실행 모델은 다음과 같은 값으로 `finish`를 호출합니다.
+**호출 예시**
+
+실행 모델은 먼저 입력값 없이 `look`을 요청합니다. 예시에는 도구 이름과 입력값만 남겼습니다.
+
+```json
+{ "name": "look", "input": {} }
+```
+
+QA 서버가 돌려준 화면 구조에서 B등급 버튼을 찾으면, 그 역할과 이름, 녹화용 자막(`caption`)을 담아 `click`을 요청합니다.
 
 ```json
 {
-  "verdict": "pass",
-  "summary": "로그인 실패 안내가 나타났습니다. ‘확인’을 누르자 팝업이 닫히고 로그인 화면만 남았습니다."
+  "name": "click",
+  "input": {
+    "role": "button",
+    "name": "B등급 · 9까지의 수",
+    "caption": "B등급 카드 선택"
+  }
 }
 ```
 
-QA 서버는 필수 항목이 빠졌거나 허용하지 않은 판정이 들어오면 `finish` 실행을 거절하고 실행 모델에 오류를 돌려줍니다.
+QA 서버가 Playwright로 버튼을 누르면 실행 모델은 다시 `look`을 요청해 B등급이 실제로 선택됐는지 확인합니다.
 
-다만 **형식이 올바르다고 해서 판정까지 정확하다는 보장은 없습니다.** 실행 모델이 팝업이 닫혔는지 확인하지 못해도 위와 같은 형식으로 ‘통과’를 제출할 수 있기 때문입니다.
-
-[Claude 공식 문서 · 구조화된 출력(Structured Outputs)](https://platform.claude.com/docs/ko/build-with-claude/structured-outputs)
-
-</details>
+  </details>
 </div>
 
+반면 등급을 하나씩 빠짐없이 선택하는 일까지 실행 모델이 매번 판단해야 할 이유는 없었습니다. 출생연도가 바뀌면 추천 등급은 달라지지만, 전체 검수에서 A부터 J까지 각 카드를 눌러 선택이 바뀌는지 확인하는 절차는 같습니다.
+
+저는 **같은 절차를 빠짐없이 반복해야 하고 성공 여부를 서버가 직접 확인할 수 있는 작업**에 전용 도구를 만들기로 했습니다.
+
+<figure class="qg" data-motion="long" markdown="0">
+  <figcaption>다음 카드는 누가 고를까?</figcaption>
+  <div class="lane">
+    <b>범용 도구　·　실행 모델이 매번 결정</b>
+    <div class="rail"><span data-on="1">화면 읽기</span><span data-on="2">A 클릭</span><span data-on="2">다시 읽기</span><span data-on="3">B 클릭 …</span></div>
+    <div class="returns">각 요청마다 QA 서버가 실행 결과를 돌려줍니다.</div>
+  </div>
+  <div class="lane">
+    <b>전용 도구　·　QA 서버가 목록을 따라 확인</b>
+    <div class="rail"><span data-on="4">A~J 요청</span><span class="batch" data-on="5">서버에서 선택 확인<br>A → B → … → J</span><span data-on="6">결과 반환</span></div>
+    <div class="returns">QA 서버가 확인한 등급과 남은 등급을 한 번에 알려 줍니다.</div>
+  </div>
+  <div class="steps">
+    <span>범용 도구를 쓸 때는 실행 모델이 화면에서 누를 카드를 찾습니다.</span>
+    <span>A를 클릭한 뒤 화면을 다시 읽어 선택됐는지 확인합니다.</span>
+    <span>다음 B를 고르고 같은 과정을 반복할지도 실행 모델이 정합니다.</span>
+    <span>전용 도구에는 확인할 등급 목록을 한 번에 전달합니다.</span>
+    <span>QA 서버가 목록에 있는 카드를 하나씩 누르고 선택 상태를 확인합니다.</span>
+    <span>실행 모델은 서버가 확인한 결과를 바탕으로 다음 행동을 정합니다.</span>
+  </div>
+</figure>
+
+물론 화면이나 정책이 바뀌면 전용 도구도 수정해야 합니다. 하지만 실행 모델이 모든 등급을 확인했는지 사람이 매번 다시 검수해야 한다면, 처음부터 QA 에이전트에게 검수를 맡긴 의미가 퇴색됩니다. 그래서 이 작업에는 유지보수 비용을 감수하더라도 전용 도구를 구현할 가치가 있다고 판단했습니다.
+
+<span id="4-열-개를-모두-선택했다는-사실을-어떻게-확인할까" aria-hidden="true"></span>
+
+## 4. 실행 모델이 내린 판정을 그대로 믿어도 될까?
+
+전용 도구를 만들었지만 여전히 문제가 하나 남아 있었습니다. 실행 모델이 전용 도구를 호출할 때 일부 등급만 지정한 뒤 그대로 ‘통과’를 제출할 수도 있기 때문입니다.
+
+<figure class="qg" data-motion="short" markdown="0">
+  <figcaption>요청받은 세 개를 모두 확인하면 검수도 끝났을까?</figcaption>
+  <div class="line" data-on="1"><b>실행 모델의 요청</b><span>B · J · G 선택 확인</span></div>
+  <div class="line good" data-from="2"><b>전용 도구의 결과</b><span>3 / 3　요청받은 등급 모두 확인</span></div>
+  <div data-from="3">
+    <div class="label">동료가 승인한 범위와 대조</div>
+    {{ three }}
+    <div class="result warn">3 / 10 확인　·　일곱 개 미확인</div>
+  </div>
+  <div class="steps">
+    <span>실행 모델이 세 개만 지정했다고 가정해 보겠습니다.</span>
+    <span>전용 도구는 요청받은 세 개를 모두 확인했습니다.</span>
+    <span>여기서 통과를 제출하면 승인한 범위 중 일곱 개가 빠집니다.</span>
+  </div>
+</figure>
+
+그래서 QA 서버가 직접 검수 결과를 기록하고, 실행 모델이 내린 판정을 검증하도록 했습니다.
+
+예를 들어 실행 모델이 B등급을 선택해 달라고 요청했는데 이미 B가 선택돼 있다면 어떨까요? 이대로 B를 눌러서는 원래 있던 선택 표시가 그대로 남은 건지, 실제로 버튼이 동작한 건지 구분하기 어렵습니다. 그래서 먼저 A를 선택한 뒤 B를 다시 누릅니다.
+
+<figure class="qg" data-motion="short" markdown="0">
+  <figcaption>QA 서버가 B등급을 확인했다고 기록하는 순간</figcaption>
+  <div class="cards large">
+    <b data-pick="2">A<small>5까지의 수</small></b>
+    <b class="picked" data-pick="1 3 4">B<small>9까지의 수</small></b>
+  </div>
+  <div class="rail"><span data-on="1">이미 B</span><span data-on="2">A 선택</span><span data-on="3">B 선택</span><span data-on="4">유지 확인</span></div>
+  <div class="deck">
+    <div class="result" data-show="1 2 3">서버 기록　·　B 미확인</div>
+    <div class="result good" data-show="4">서버 기록　·　✓ B 확인</div>
+  </div>
+  <div class="steps">
+    <span>처음부터 B에 테두리가 있어도 직접 선택한 기록에는 넣지 않습니다.</span>
+    <span>먼저 A를 눌러 선택 표시를 옮깁니다.</span>
+    <span>B를 누른 뒤 선택 표시가 A에서 B로 옮겨 갔는지 확인합니다.</span>
+    <span>잠시 뒤에도 B에 표시가 남아 있을 때만 B를 확인한 것으로 기록합니다.</span>
+  </div>
+  <div class="note">B가 이미 선택된 경우를 예로 들어 서버의 동작을 재구성했습니다.</div>
+</figure>
+
+이렇게 하면 실행 모델이 어떤 결과를 보고하더라도 QA 서버는 실제로 확인한 등급을 알 수 있습니다. 실행 모델이 ‘통과’를 제출하면 **QA 서버는 승인한 계획에서 확인하기로 한 열 개의 등급과 실제로 선택을 확인한 등급을 대조합니다.**
+
+<figure class="qg" data-motion="long" markdown="0">
+  <figcaption>세 개만 확인한 뒤 통과를 제출하면?</figcaption>
+  <div data-on="1"><div class="label">승인 범위 A~J　·　선택을 확인한 등급 B, J, G</div>{{ three }}</div>
+  <div class="result warn" data-on="2">A · C · D · E · F · H · I 누락　→　통과 거절</div>
+  <div class="down" data-on="3">↓　실행 모델을 다시 호출할 여유가 있나요?</div>
+  <div class="line warn" data-on="4"><b>기회가 없으면</b><span>확인 기록이 부족해 <b>판정 불가</b></span></div>
+  <div class="line" data-on="5"><b>기회가 있으면</b><span>빠진 일곱 개를 알리고 <b>한 번 더 확인</b>할 기회 제공</span></div>
+  <div class="down">↓　한 번 더 확인한 뒤 통과를 다시 제출하면?</div>
+  <div class="pair">
+    <div class="result good" data-on="6">모두 확인했다면<br><b>나머지 판정 조건 검사</b></div>
+    <div class="result warn" data-on="7">누락이 남아 있다면<br><b>판정 불가</b></div>
+  </div>
+  <div class="steps">
+    <span>서버가 통과 요청을 받으면 승인한 범위와 확인 기록을 대조합니다.</span>
+    <span>일곱 개의 기록이 빠져 있어 통과를 받아들이지 않습니다.</span>
+    <span>실행 모델을 다시 호출할 기회가 남았는지 확인합니다.</span>
+    <span>기회가 없다면 누락이 남아 있으므로 판정 불가로 마칩니다.</span>
+    <span>기회가 남았다면 빠진 등급을 알려 주고 검수를 한 번 더 이어가게 합니다.</span>
+    <span>일곱 개를 모두 확인했다면 추천 등급 일치 여부 등도 검사합니다.</span>
+    <span>끝내 누락을 채우지 못하고 다시 통과를 제출해도 판정 불가로 마칩니다.</span>
+  </div>
+</figure>
+
+실행 모델이 끝내 빠진 등급을 확인하지 못한 채 ‘통과’를 제출하면 서버는 **판정 불가**로 처리합니다. 카드를 눌러도 선택되지 않는 걸 확인한 경우와, 아예 선택해 보지 않아 정상인지 알 수 없는 경우는 다르기 때문입니다.
+
 <div class="fold-card" markdown="1">
-<details markdown="1">
-  <summary class="fold-card__summary" markdown="0">
+  <details markdown="1">
+  <summary markdown="0" class="fold-card__summary">
     <span class="fold-card__row">
-      <span class="fold-card__name">로그인 요청부터 결과를 돌려주기까지 한눈에 보기</span>
+      <span class="fold-card__name">등급별 선택 결과를 기록하고 누락을 검사하는 코드 보기</span>
       <svg class="fold-card__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </span>
   </summary>
 
-아래 그림의 ①~③은 검수 요청과 계획 승인 과정을 보여 주는 예시입니다. ④~⑦은 개발 환경에서 QA 에이전트가 로그인 기능을 검수한 과정을 간추린 것입니다.
-
-개발 환경에서는 실행 과정을 확인하기 위해 대화와 승인을 건너뛰고 미리 작성한 검수 계획을 실행 모델에 전달했습니다. 실행 모델은 서버에 ‘확인’ 버튼을 누르고 화면을 읽고 촬영해 달라고 요청했습니다. 잠시 후 화면을 한 번 더 읽어 달라고 요청한 뒤 그 결과를 보고 ‘통과’를 제출했습니다.
-
-<figure class="qa2 qa2-motion qa2-overview" style="margin-inline: -14px" markdown="0">
-  <figcaption>로그인 기능 검수 예시 · 요청부터 결과와 녹화 영상 확인까지</figcaption>
-  <div class="qa2-arch">
-    <div class="qa2-server-title">QA 서버</div>
-    <div class="qa2-lane">
-      <div class="qa2-peer"><b>요청자</b>QA 채팅</div>
-      <div class="qa2-wires">
-        <span data-wire="ask"></span>
-        <span class="qa2-left qa2-reply" data-wire="plan"></span>
-      </div>
-      <div class="qa2-service"><b>요청 접수</b>대화록 저장</div>
-    </div>
-    <div class="qa2-lane">
-      <div class="qa2-peer qa2-claude"><b>대화 모델</b>Sonnet</div>
-      <div class="qa2-wires">
-        <span class="qa2-left" data-wire="chat"></span>
-        <span class="qa2-reply" data-wire="proposal"></span>
-      </div>
-      <div class="qa2-service"><b>대화 모델 호출</b>계획 관리</div>
-    </div>
-    <div class="qa2-handoff" data-wire="start">
-      <b>계획을 승인하면</b>
-      <div class="qa2-service"><b>브라우저 실행</b>녹화 시작</div>
-    </div>
-    <div class="qa2-agent-loop" role="group" aria-labelledby="qa2-loop-heading">
-      <div class="qa2-loop-title" id="qa2-loop-heading">
-        <b>실행 과정</b>
-        <span>결과를 보고 다음 행동 결정</span>
-      </div>
-      <div class="qa2-lane">
-        <div class="qa2-peer qa2-claude"><b>실행 모델</b>Haiku</div>
-        <div class="qa2-wires">
-          <span class="qa2-left" data-wire="report"></span>
-          <span data-wire="action"></span>
-        </div>
-        <div class="qa2-service"><b>실행 모델 호출</b>실행 기록 관리</div>
-      </div>
-      <div class="qa2-return">
-        <span data-wire="down"></span>
-        <span class="qa2-reply" data-wire="up"></span>
-      </div>
-      <div class="qa2-lane">
-        <div class="qa2-peer"><b>브라우저</b>Chromium</div>
-        <div class="qa2-wires">
-          <span class="qa2-left" data-wire="operate"></span>
-          <span class="qa2-reply" data-wire="result"></span>
-        </div>
-        <div class="qa2-service"><b>도구 실행</b>Playwright</div>
-      </div>
-    </div>
-    <div class="qa2-lane">
-      <div class="qa2-peer qa2-result"><b>요청자</b>같은 채팅</div>
-      <div class="qa2-wires">
-        <span class="qa2-left qa2-reply" data-wire="deliver"></span>
-      </div>
-      <div class="qa2-service" data-wire="save"><b>결과 저장</b>녹화 마무리</div>
-    </div>
-  </div>
-  <div class="qa2-notes" aria-live="polite" aria-atomic="true">
-    <span data-route="ask">① 채팅으로 로그인 실패 안내와 팝업을 닫은 뒤의 화면까지 확인해 달라고 요청합니다.</span>
-    <span data-route="chat proposal plan">② 대화 모델이 미등록 회원 정보로 로그인을 시도한 뒤 실패 안내와 로그인 화면 유지 여부를 확인하는 계획을 제안합니다.</span>
-    <span data-route="approve start">③ 계획이 승인되면 서버가 브라우저를 열고 녹화를 시작합니다.</span>
-    <span data-route="brief action down operate result up report" data-request="로그인 요청" data-operation="로그인 시도" data-result="시도 완료">④ 실행 모델의 요청대로 서버가 등록되지 않은 회원 정보로 로그인을 시도합니다.</span>
-    <span data-route="action down operate result up report" data-request="조회 요청" data-operation="안내 읽기" data-result="로그인 실패">⑤ 서버가 화면에서 ‘로그인 실패’ 문구와 ‘확인’ 버튼을 읽어 실행 모델에 전달합니다.</span>
-    <span data-route="action down operate result up report" data-request="클릭 요청" data-operation="‘확인’ 클릭" data-result="클릭 완료">⑥ 실행 모델의 요청에 따라 서버가 ‘확인’ 버튼을 누르고 클릭 결과를 돌려줍니다.</span>
-    <span data-route="action down operate result up report verdict" data-request="재조회 요청" data-operation="다시 읽기" data-result="로그인 화면">⑦ 서버가 화면을 읽고 촬영한 뒤 한 번 더 읽습니다. 실행 모델은 로그인 화면만 남은 것을 확인하고 ‘통과’를 제출합니다.</span>
-    <span data-route="save deliver">⑧ 서버가 브라우저를 닫고 녹화를 저장한 뒤 같은 채팅에 결과와 영상을 보냅니다.</span>
-  </div>
-  <div class="qa2-controls" hidden>
-    <button type="button">이전</button>
-    <button type="button">재생</button>
-    <button type="button">다음</button>
-  </div>
-</figure>
-
-</details>
-</div>
-
-## 4. 에이전트가 내린 판정을 어디까지 신뢰할 수 있을까?
-
-[지난 글에서 소개한 설문 응답자 한 분](/ai/qa-agent-tool-1/#qa-시간이-오히려-늘어난-경우도-있었습니다)은 에이전트가 요청받은 조건 중 일부만 확인해 오히려 검수에 시간이 더 걸렸다고 답했습니다. 이분은 결과 화면에서 확인한 항목과 놓친 항목을 구분해 달라고 했습니다.
-
-앞선 로그인 검수에서 실행 모델이 “팝업을 닫은 뒤에도 로그인 화면에 머물렀습니다”라고 보고했다고 해 보겠습니다. 실행 모델이 실제로 ‘확인’을 누른 뒤의 화면을 받아 보지 못했다면 이 보고를 믿기 어렵습니다.
-
-QA 서버는 도구를 실행할 때마다 요청에 번호를 붙이고 실행 결과와 오류를 기록합니다. 실행 모델의 보고와 별개로 서버에 남는 이 기록을 이용해 **실행 모델이 판정을 내리기 전에 화면을 볼 기회가 있었는지** 검사했습니다.
-
-<span id="화면을-읽기도-전에-통과를-결정한다면" aria-hidden="true"></span>
-
-### 화면 조회와 판정 제출을 한꺼번에 요청한다면?
-
-3장의 예시에서 실행 모델은 세 번째 호출에서 ‘확인’을 누른 뒤의 화면을 요청했고, 네 번째 호출에서야 그 결과를 받았습니다.
-
-그런데 실행 모델은 한 번의 응답에서 여러 도구를 요청할 수 있습니다. 세 번째 호출에서 화면 조회(`look`)와 판정 제출(`finish`)을 함께 요청했다면, 팝업이 닫혔는지 확인하기도 전에 판정을 내린 셈입니다.
-
-그래서 QA 서버는 **다른 도구와 함께 요청한 `finish`를 거절합니다.** 위 예시라면 `look`만 실행하고, 다음 호출에서 조회 결과를 전달하면서 판정을 따로 제출하라고 알려 줍니다.
-
-<span id="서버는-통과를-어디까지-검증할-수-있을까" aria-hidden="true"></span>
-<span id="화면을-한-번이라도-읽었다면-통과를-인정해도-될까" aria-hidden="true"></span>
-
-### 화면을 한 번도 읽지 않고 ‘통과’를 제출한다면?
-
-QA 서버는 검수를 시작할 때부터 실행 모델에 화면을 조회하는 `look`과 판정을 제출하는 `finish`를 함께 제공합니다. 어떤 도구를 먼저 요청할지는 실행 모델이 정합니다. 따라서 `finish`를 단독으로 요청하도록 해도 첫 응답에서 곧바로 ‘통과’를 제출할 수 있습니다.
-
-화면을 볼 기회조차 없었다면 ‘통과’를 인정하기 어렵습니다. 그래서 실행 모델이 ‘통과’를 제출하면 QA 서버는 **판정을 받기 전에 화면 조회 결과나 촬영한 이미지를 한 번이라도 전달했는지** 확인합니다. 그런 기록이 없으면 ‘판정 불가’로 바꿉니다.
-
-이 검사는 별도의 준비 작업 없이 화면만 살펴보거나 회원 로그인을 시도한 뒤 화면을 확인하는 계획에 공통으로 적용합니다. 로그인에 성공한 뒤 메인 화면을 확인할 때도, 이번 예시처럼 로그인에 실패한 뒤 안내 문구를 확인할 때도 같은 규칙을 씁니다. 회원 가입이나 학습 진도 변경까지 포함한 계획은 이 검사에서 제외합니다.
-
-아래는 서버의 검사 코드를 간추린 것입니다. `sawScreenBeforeFinish`는 실제로 실행한 도구의 기록에서 앞선 호출의 `look`이 성공했거나 `screenshot`으로 이미지를 얻었는지 확인합니다.
+아래는 QA 서버가 한 번의 검수 동안 등급별 선택 결과를 기록하는 코드를 간추린 것입니다.
 
 ```typescript
-if (run.verdict === 'pass' && !preparation &&
-    isReadOnly(run.operations) && !sawScreenBeforeFinish(context)) {
-  run.verdict = 'partial'
-  run.summary = '판정 전에 실행 모델에 화면을 전달하지 못했습니다.'
+const grades = 'ABCDEFGHIJ'
+const confirmed = new Set<string>()
+
+async function checkGrades(requested: string) {
+  for (const grade of requested) {
+    if (confirmed.has(grade)) continue
+
+    await selectCard(session, grade)
+    confirmed.add(grade)
+  }
+}
+
+function missingGrades() {
+  return [...grades].filter(grade => !confirmed.has(grade))
 }
 ```
 
-이 규칙은 화면 조회만 하는 검수 계획으로 따로 검증했습니다. 실행 모델이 제출할 판정을 ‘통과’로 고정한 뒤 화면을 아예 읽지 않은 경우, 조회에 실패한 경우, 조회에 성공한 경우를 비교했습니다. 서버는 앞선 호출에서 조회에 성공했을 때만 ‘통과’를 유지하고 나머지는 ‘판정 불가’로 바꿨습니다.
+`selectCard`는 카드를 직접 누르기 전과 후의 선택 상태를 비교합니다. 다른 등급에서 해당 등급으로 선택이 바뀌고 그 상태가 유지돼야 함수가 성공합니다. 도중에 오류가 나면 그 아래의 `confirmed.add(grade)`는 실행되지 않습니다. 같은 등급을 여러 번 요청해도 이미 확인한 등급은 건너뜁니다.
 
-로그인 검수에 이 두 규칙을 적용하면 로그인 화면이 어떻게 생겼는지 몰라도 실행 모델이 화면을 한 번도 받지 못한 채 제출한 ‘통과’는 걸러낼 수 있습니다. 다만 화면 조회에 한 번 성공했다는 기록만으로는 ‘확인’을 누른 뒤의 화면까지 살펴봤는지 알 수 없습니다.
+`finish` 도구로 ‘통과’가 제출되면 QA 서버는 `missingGrades()`로 빠진 등급을 찾습니다.
 
-로그인 검수에 한해서는 팝업이 사라지고 입력칸이 남았는지 서버가 직접 검사할 수도 있습니다. 그렇게 모든 요청을 처리하려면 검수할 내용이 바뀔 때마다 개발자가 검사 코드를 추가해야 합니다. 화면마다 다른 검사 코드를 작성하지 않고도 판정의 근거를 확인할 방법이 필요했습니다.
-
-<span id="4-모델이-제출한-통과를-어디까지-믿을-수-있을까" aria-hidden="true"></span>
-<span id="3-모델이-제출한-통과를-어디까지-믿을-수-있을까" aria-hidden="true"></span>
-<span id="3-에이전트가-부탁한-내용을-모두-확인했는지-어떻게-알-수-있을까" aria-hidden="true"></span>
-<span id="화면을-조회한-기록만으로는-부족했습니다" aria-hidden="true"></span>
-
-<span id="4-동료가-부탁한-내용을-모두-확인했는지-알-수-있을까" aria-hidden="true"></span>
-
-<span id="4-요청받은-검수-항목을-모두-확인했는지-알-수-있을까" aria-hidden="true"></span>
-
-<span id="4-검수-계획을-활용하면-놓친-항목을-찾아낼-수-있을까" aria-hidden="true"></span>
-
-<span id="4-실행-모델이-요청받은-검수를-빠짐없이-수행했는지-어떻게-알-수-있을까" aria-hidden="true"></span>
-<span id="4-확인하지-못한-항목까지-통과로-처리되는-문제" aria-hidden="true"></span>
-
-## 5. 검수 결과를 더 신뢰하려면 무엇이 필요할까?
-
-로그인 실패 안내를 읽고 ‘확인’ 버튼까지 눌렀지만, 그 뒤에는 화면 조회와 촬영에 모두 실패했다고 해 보겠습니다. 실패 안내만 확인하고 팝업은 닫아 둬도 된다는 요청이었다면 이미 필요한 화면을 봤습니다. 팝업을 닫은 뒤에도 로그인 화면에 머무르는지 확인해 달라는 요청이었다면 아직 결론을 내릴 수 없습니다.
-
-같은 실행 기록을 두고도 **무엇을 확인하기로 했느냐에 따라 ‘통과’를 인정할 조건이 달라집니다.** 그렇다면 실행 전에 승인한 검수 계획을 판정할 때도 쓸 수 있지 않을까요?
-
-이 아이디어를 로그인 예시로 실험했습니다. 여기서부터 소개하는 두 가지 검사 방식은 아직 제품에 적용하지 않았습니다.
-
-<span id="실행-전에-승인한-계획을-판정할-때도-쓸-수-있을까" aria-hidden="true"></span>
-<span id="검수-계획과-실행-기록을-대조하면-빠진-항목을-찾을-수-있을까" aria-hidden="true"></span>
-<span id="동료가-승인한-검수-계획과-실행-기록을-대조해-봤습니다" aria-hidden="true"></span>
-<span id="승인된-검수-계획과-실행-기록을-대조해-봤습니다" aria-hidden="true"></span>
-<span id="검수-계획과-실행-기록을-어떻게-연결했을까" aria-hidden="true"></span>
-<span id="동료가-승인한-항목을-실제-실행-기록과-어떻게-연결할까" aria-hidden="true"></span>
-<span id="실행-모델이-검수한-내용을-어떻게-증명하도록-할까" aria-hidden="true"></span>
-
-<span id="동료가-승인한-항목마다-근거를-확인했습니다" aria-hidden="true"></span>
-
-### 승인된 검수 항목마다 근거를 확인했습니다
-
-실행 모델이 보고한 항목만 검사하면 보고에서 빠진 항목은 검사할 기회조차 없습니다. 그래서 실험에서는 서버가 승인된 계획의 각 항목을 하나씩 짚어 가며 판정에 필요한 화면을 실행 모델에 전달했는지 확인하도록 했습니다.
-
-여기에는 한 가지 조건이 필요했습니다. 실행 모델은 화면을 보며 팝업을 닫을 버튼을 찾을 수 있지만, 서버가 클릭 기록을 대조하려면 어떤 버튼을 눌러야 하는지 알아야 합니다. 이번 실험에서는 다음과 같이 요청에 버튼 이름을 넣었습니다.
-
-> 등록되지 않은 회원 정보로 로그인을 시도했을 때 실패 안내가 나타나는지, ‘확인’을 누르면 팝업만 닫히고 로그인 화면에 그대로 남는지 봐 주세요.
-
-| 승인한 검수 항목 | 필요한 화면 | 전달 여부 |
-| --- | --- | --- |
-| 실패 안내가 나타났는가? | 로그인 시도 직후 | 예 |
-| 팝업이 사라졌는가? | ‘확인’ 클릭 직후 | **아니요** |
-| 로그인 화면에 남았는가? | ‘확인’ 클릭 직후 | **아니요** |
-
-QA 서버는 도구를 실행할 때마다 실행 결과와 함께 기록 번호를 보냅니다. 예를 들어 실행 모델이 팝업이 사라졌다고 판정하려면 **‘확인’을 누른 기록과 그 뒤에 화면을 읽은 기록**의 번호를 함께 제출해야 합니다. 서버는 두 기록을 찾아 조작과 화면 조회가 순서대로 성공했는지 확인합니다.
-
-<span id="항목별로-근거를-검사하면-잘못된-통과를-걸러낼-수-있을까" aria-hidden="true"></span>
-
-<span id="같은-실행-기록으로-두-서버를-비교했습니다" aria-hidden="true"></span>
-
-### 같은 실행 기록으로 변경 전후의 판정을 비교했습니다
-
-실행 모델이 클릭 뒤의 화면을 보지 못하고도 ‘통과’를 제출한다면 서버가 이를 걸러낼 수 있을까요? 검사 방식에 따른 차이를 보려고 테스트 코드로 같은 실행 기록을 재현하고 실행 모델 대신 ‘통과’를 제출했습니다. 항목별로 검사하는 서버에는 근거로 삼은 기록 번호도 제출했습니다. 팝업을 닫은 뒤 확인해야 하는 두 항목에는 클릭에 성공한 기록과 그 뒤 화면 조회에 실패한 기록을 연결했습니다.
-
-| 승인한 검수 범위 | 화면 전달 여부만 검사 | 항목별로 근거 검사 |
-| --- | --- | --- |
-| 실패 안내까지 확인 | 통과 | 통과 |
-| 팝업을 닫은 뒤의 화면까지 확인 | 통과 | **판정 불가** |
-
-<span id="마지막-클릭-뒤에-항상-화면을-다시-봐야-할까" aria-hidden="true"></span>
-<span id="같은-버튼을-눌러도-확인해야-하는-내용은-달랐습니다" aria-hidden="true"></span>
-<span id="같은-행동을-수행해도-검수-계획에-따라-판정이-달라질까" aria-hidden="true"></span>
-<span id="같은-클릭-뒤에도-요청에-따라-확인할-내용이-달라질까" aria-hidden="true"></span>
-<span id="정상적으로-검수를-마친-경우까지-막지는-않을까" aria-hidden="true"></span>
-
-두 요청 모두 실패 안내 화면을 전달한 기록이 있어 기존 서버는 ‘통과’를 받아들였습니다. 승인한 항목마다 근거를 검사하자 클릭 뒤의 화면까지 확인해야 하는 경우에만 ‘판정 불가’로 바뀌었습니다.
-
-<span id="팝업이-실제로-닫혔는지도-알-수-있을까" aria-hidden="true"></span>
-<span id="4-모델이-화면을-잘못-해석해도-서버가-알아챌-수-있을까" aria-hidden="true"></span>
-<span id="모델이-화면을-잘못-해석해도-서버가-알아챌-수-있을까" aria-hidden="true"></span>
-<span id="실행-모델이-화면을-잘못-해석해도-서버가-알아챌-수-있을까" aria-hidden="true"></span>
-<span id="실행-기록만으로-모델의-판단까지-검증할-수-있을까" aria-hidden="true"></span>
-
-다만 실행 모델이 전달받은 화면을 올바르게 해석했는지는 실행 기록만으로 알 수 없었습니다. 실제로 ‘확인’을 누른 뒤에도 팝업이 남아 있는 화면을 전달하고 테스트 코드로 ‘통과’를 제출하자 QA 서버는 그대로 받아들였습니다.
-
-<span id="5-서버가-모든-검수-결과를-판단할-수-있을까" aria-hidden="true"></span>
-<span id="4-서버가-모든-검수-결과를-판단할-수-있을까" aria-hidden="true"></span>
-<span id="5-실험한-검증-방식을-왜-제품에-적용하지-않았을까" aria-hidden="true"></span>
-<span id="5-검수-계획과-실행-기록을-언제-연결해야-할까" aria-hidden="true"></span>
-<span id="동료에게-어디서부터-다시-확인할지-알려-줄-수-있을까" aria-hidden="true"></span>
-<span id="어디서부터-다시-확인해야-하는지-알려-줄-수-있을까" aria-hidden="true"></span>
-<span id="서버가-직접-누른-버튼인데-왜-클릭-여부를-설명하지-못했을까" aria-hidden="true"></span>
-<span id="서버가-직접-수행한-작업을-왜-모델에게-다시-물어봐야-했을까" aria-hidden="true"></span>
-
-<span id="5-모델이-보고에서-빠뜨린-작업을-추적하는-방법" aria-hidden="true"></span>
-<span id="5-실행-모델이-보고에서-빠뜨린-작업을-추적하는-방법" aria-hidden="true"></span>
-
-<span id="서버가-직접-누른-버튼인데-왜-모델의-보고가-필요했을까" aria-hidden="true"></span>
-
-### 서버가 직접 누른 버튼인데 왜 실행 모델의 보고가 필요했을까?
-
-이번에는 실제 실행 모델을 모의 로그인 화면에 연결해 같은 검수를 두 번 진행했습니다. 앞선 실험처럼 ‘확인’을 누른 뒤에는 화면 조회와 촬영이 모두 실패하도록 설정했습니다.
-
-두 번 모두 서버는 ‘확인’을 눌렀고 실행 모델은 ‘판정 불가’를 제출했습니다. 그런데 두 번째 검수에서는 요약에 ‘확인’을 눌렀다고 쓰고도 **항목별 근거에서 클릭 기록을 빠뜨렸습니다.**
-
-서버에는 클릭에 성공한 기록이 남아 있었습니다. 그런데 서버는 **검수가 끝난 뒤에** 실행 모델이 제출한 번호를 보고서야 그 기록을 ‘팝업 닫기’ 단계와 연결했습니다. 실행 모델이 번호를 빠뜨리자 서버가 직접 누른 버튼인데도 어느 단계에서 눌렀는지 설명할 수 없었습니다.
-
-<span id="버튼을-누를-때부터-검수-단계를-함께-기록하면-어떨까" aria-hidden="true"></span>
-
-### 버튼을 누를 때 검수 단계도 함께 기록했습니다
-
-실행 모델이 ‘확인’을 눌러 달라고 요청할 때 이미 팝업을 닫겠다는 목적은 정해져 있습니다. 그래서 두 번째 설계에서는 **도구를 요청할 때 승인한 계획의 어느 단계를 수행 중인지** 실행 모델이 알려 주고, 서버가 그 단계와 실제 실행 결과를 함께 저장하도록 했습니다.
-
-<figure class="qa2" markdown="0">
-  <figcaption>클릭 기록을 검수 단계와 연결하는 시점</figcaption>
-  <div class="qa2-origin">‘확인’ 버튼 클릭 성공</div>
-  <div class="qa2-fork">
-    <div>
-      <b>검수 종료 시 연결</b>
-      <div class="qa2-neutral">클릭 성공 기록<br>검수 단계 미지정</div>
-      <div class="qa2-wait">마지막 보고에서<br>클릭 근거 누락</div>
-      <div class="qa2-wait"><b>어느 단계에서<br>눌렀는지 모름</b></div>
-    </div>
-    <div>
-      <b>도구 실행 시 연결</b>
-      <div>클릭 성공 기록<br>‘팝업 닫기’ 지정</div>
-      <div class="qa2-wait">마지막 보고에서<br>클릭 근거 누락</div>
-      <div class="qa2-good"><b>‘팝업 닫기’ 단계의<br>클릭 성공 확인</b></div>
-    </div>
-  </div>
-</figure>
-
-<span id="어떤-버튼을-눌렀는지-서버가-구별할-수-있을까" aria-hidden="true"></span>
-<span id="qa-서버는-모델이-제출한-판정을-어떻게-검증할까" aria-hidden="true"></span>
-
-<div class="fold-card" markdown="1">
-<details markdown="1">
-  <summary class="fold-card__summary" markdown="0">
-    <span class="fold-card__row">
-      <span class="fold-card__name">항목별 근거를 검사하고 최종 판정을 정하는 규칙</span>
-      <svg class="fold-card__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
-  </summary>
-
-- **‘확인’ 버튼을 눌렀는가?**<br>
-  ‘팝업 닫기’ 단계에서 해당 버튼을 누르는 데 성공한 기록을 찾습니다.
-- **버튼을 누른 뒤 화면을 다시 확인했는가?**<br>
-  같은 단계에서 클릭 이후 화면을 읽거나 촬영하는 데 성공한 기록을 찾습니다. 다른 조작으로 화면이 바뀌었을 수 있으므로 다음 조작 전까지의 기록만 사용합니다.
-- **실행 모델이 판정을 내리기 전에 그 화면을 받았는가?**<br>
-  서버가 화면을 읽었더라도 전달하지 못했다면 판정의 근거로 인정하지 않습니다.
-- **실행 모델이 제출한 근거가 실제 기록과 일치하는가?**<br>
-  근거로 제출한 클릭과 화면 조회 또는 촬영 기록이 앞선 조건을 충족하는지 확인합니다.
-
-| 실행 모델이 제출한 근거 | 서버의 검사 결과 |
-| --- | --- |
-| ‘확인’ 버튼 클릭 → 이후 화면 조회 성공 → 판정 전 실행 모델에 전달 | 근거 인정 |
-| ‘확인’ 버튼 클릭 → 클릭 후 화면 조회 실패 | 화면 확인 근거 부족 |
-| 로그인 버튼 클릭 → 로그인 시도 직후 화면 조회 성공 | 다른 검수 단계의 기록 |
-| 화면 조회 기록만 제출 | 클릭 근거 누락 |
-
-근거가 일치하면 실행 모델이 해당 항목에 제출한 ‘통과’나 ‘실패’를 인정합니다. 근거가 부족해 끝내 확인하지 못한 항목은 ‘판정 불가’로 남깁니다. 승인한 범위 안에서 검수를 마쳤을 때 최종 판정은 다음과 같습니다.
-
-| 항목별 판정 | 최종 판정 |
-| --- | --- |
-| 근거가 확인된 ‘실패’가 하나라도 있음 | 실패 |
-| ‘실패’는 없지만 ‘판정 불가’인 항목이 남아 있음 | 판정 불가 |
-| 모든 항목이 ‘통과’ | 통과 |
-
-</details>
+  </details>
 </div>
 
-<span id="설계를-바꾸자-무엇이-달라졌을까" aria-hidden="true"></span>
+<span id="5-세-개만-확인하고-다시-통과를-요청해-봤습니다" aria-hidden="true"></span>
 
-두 번째 검수에서 남긴 실행 기록과 실행 모델의 보고로 두 설계를 비교했습니다. 당시 도구 요청에는 검수 단계가 없어서 새 설계를 시험할 때는 제가 각 요청에 해당 단계를 표시했습니다.
+## 5. 처음과 같은 검수를 다시 요청해 봤습니다
 
-| 구분 | 변경 전 | 변경 후 |
-| --- | --- | --- |
-| 최종 판정 | 판정 불가 | 판정 불가 |
-| 판정 사유 | 계획한 행동과 제출한 근거가 일치하지 않음 | ‘확인’ 클릭 성공, 이후 화면 조회와 촬영 실패 |
+처음처럼 B, J, G 세 개만 확인하고 ‘통과’를 제출하면 이번에는 QA 서버가 막을 수 있을까요? 실행 모델이 같은 실수를 반복할 때까지 기다리는 대신, 개발 환경에서 테스트 코드로 도구를 호출해 그 상황을 재현했습니다.
 
-두 설계 모두 팝업이 닫혔는지 알 수 없어 최종 판정은 같았습니다. 다만 클릭할 때 검수 단계를 함께 기록하자 실행 모델이 마지막 보고에서 클릭 기록을 빠뜨려도 서버가 **‘확인’을 누르는 데는 성공했지만 그 뒤의 화면을 가져오지 못했다**고 설명할 수 있었습니다.
+기존 서버에는 세 개만 선택했고 일곱 개는 확인하지 못했다는 요약과 함께 ‘통과’를 제출했습니다. 개선한 서버에서는 전용 도구로 B, J, G를 선택해 확인 기록을 남긴 뒤 같은 요약과 판정을 제출했습니다.
 
-<span id="개선한-설계를-왜-제품에-적용하지-않았을까" aria-hidden="true"></span>
-<span id="항목별-판정-검사를-제품에-적용하지-않은-이유" aria-hidden="true"></span>
+<div class="qg" data-motion="long" role="group" aria-label="테스트 코드로 통과 거절과 재확인을 검증한 결과" markdown="0">
+  <div class="title">테스트 코드로 세 개만 확인한 상황을 재현한 결과</div>
+  <div class="result" data-on="1">같은 보고와 판정 제출　·　3 / 10 확인, 통과</div>
+  <div class="pair">
+    <div class="panel" data-on="2"><b>기존 서버</b><div class="path warn">통과 수용</div>여기서 검수 종료</div>
+    <div class="panel" data-on="3"><b>개선한 서버</b><div class="path warn">통과 거절</div>빠진 일곱 개 안내</div>
+  </div>
+  <div class="down" data-on="4">↓　테스트 코드가 A · C · D · E · F · H · I 추가 요청</div>
+  <div class="tiles" aria-hidden="true">{% for g in grades %}<span class="checked"{% unless 'BJG' contains g %} data-from="5"{% endunless %}>{{ g }}</span>{% endfor %}</div>
+  <div class="result good" data-from="6">10 / 10 확인　·　다시 제출한 통과 수용</div>
+  <div class="steps">
+    <span>두 서버에 같은 요약과 통과 판정을 제출했습니다.</span>
+    <span>기존 서버는 제출된 통과를 그대로 받아들였습니다.</span>
+    <span>개선한 서버는 누락된 일곱 개를 알려 주고 검수를 끝내지 않았습니다.</span>
+    <span>테스트 코드가 서버에서 받은 목록을 그대로 전용 도구에 전달했습니다.</span>
+    <span>일곱 개를 더 확인하자 서버에 열 개의 기록이 모두 남았습니다.</span>
+    <span>테스트 코드가 통과를 다시 제출하자 이번에는 서버가 받아들였습니다.</span>
+  </div>
+</div>
+
+이 테스트로 서버가 누락을 찾아내고 남은 검수를 이어갈 수 있다는 걸 확인했습니다. 다만 빠진 일곱 개를 다시 요청한 주체는 테스트 코드였습니다.
+
+**그렇다면 처음에 했던 검수 요청을 실제 모델에 다시 보내면 어떤 결과가 나올까요?**
+
+> 수학 학습 서비스에서 체험회원 가입할 때 등급 선택이 정책대로 동작하는지 확인해 줘.
+
+개발 환경에서 같은 요청으로 대화를 다시 시작했습니다. 전체 등급을 확인하는 계획을 승인하자 실행 모델은 등급 선택 전용 도구에 처음부터 A~J 전체를 요청했습니다.
+
+<figure class="qg" data-motion="long" markdown="0">
+  <figcaption>같은 ‘통과’ 판정, 달라진 확인 기록</figcaption>
+  <div class="lane" data-on="1">
+    <b>처음 검수　·　B, J, G만 직접 선택</b>
+    {{ three }}
+    <div class="result warn">3 / 10 확인　·　실행 모델의 판정 <b>통과</b></div>
+  </div>
+  <div class="lane">
+    <b>개선 후 다시 요청한 검수</b>
+    <div class="rail"><span data-on="2">전체 요청</span><span data-on="3">선택 확인</span><span data-on="4">look</span><span data-on="5">판정 제출</span></div>
+    <div class="tiles" aria-hidden="true">{% for g in grades %}<span class="checked" data-from="3">{{ g }}</span>{% endfor %}</div>
+    <div class="result good" data-from="5">10 / 10 확인　·　실행 모델의 판정 <b>통과</b></div>
+  </div>
+  <div class="steps">
+    <span>처음에는 일곱 개가 남은 상태에서 실행 모델이 통과를 제출했습니다.</span>
+    <span>이번에는 실행 모델이 전용 도구에 열 개를 모두 요청했습니다.</span>
+    <span>QA 서버가 각 카드를 직접 눌러 열 개 모두 선택이 바뀌는지 확인했습니다.</span>
+    <span>실행 모델은 범용 도구인 look으로 마지막 화면을 살펴봤습니다.</span>
+    <span>열 개를 모두 확인한 뒤에야 통과를 제출했습니다.</span>
+  </div>
+  <div class="note">처음 검수와 개선 후 다시 요청한 한 번의 실행 기록을 비교했습니다.</div>
+</figure>
+
+실행 모델은 전용 도구의 결과를 받은 뒤 범용 도구인 `look`으로 마지막 화면을 살펴보고 ‘통과’를 제출했습니다. 처음과 같은 판정이었지만 이번에는 **판정을 내리기 전에 A부터 J까지 모두 선택해 봤다는 사실**을 서버 기록으로 확인할 수 있었습니다.
+
+<span id="6-검수-요청이-달라질-때마다-전용-도구를-만들어야-할까" aria-hidden="true"></span>
+
+<span id="6-전용-도구가-없는-검수는-어떻게-검증할까" aria-hidden="true"></span>
 
 ## 마치며
 
-로그인 실패 안내를 확인했다는 기록 하나로 검수를 마쳐도 될 때가 있고, 똑같은 기록만으로는 ‘통과’를 받아들일 수 없을 때가 있었습니다. 둘을 가르는 기준은 처음에 어디까지 확인하기로 했느냐였습니다.
+제가 QA 에이전트를 만들면서 지키고 싶었던 건 **실행 모델이 화면을 보고 검수 방법을 스스로 정할 수 있는 자율성**이었습니다. 브라우저를 조작하는 순서까지 제가 미리 코드로 정해 둔다면, 그 순서로는 확인할 수 없는 요청이 들어올 때마다 동료가 다시 개발을 기다려야 합니다.
 
-이번 실험에서 검수 계획은 실행 모델에 할 일을 알려 주는 동시에 QA 서버가 판정의 근거를 검증하는 기준이 됐습니다. 팝업을 닫은 뒤의 화면까지 검수하기로 했다면, 어떤 버튼을 눌러야 할지는 실행 모델이 화면을 보고 정할 수 있습니다. 서버에는 버튼을 누른 뒤의 화면을 실행 모델에 전달했는지 확인할 기록이 남아야 합니다.
+그런데 실행 모델이 검수 방법을 자유롭게 선택할 수 있다면, 동료는 무엇을 보고 결과를 믿을 수 있을까요? 저는 검수를 시작하기 전에 무엇을 확인할지 함께 정하고, 검수가 끝났을 때 그 판단을 뒷받침할 기록이 남도록 각자의 역할을 나눴습니다.
 
-이제는 에이전트에게 어떤 판단을 맡길지 정할 때 **그 판단을 믿으려면 무엇을 확인할 수 있어야 하는지**도 함께 생각합니다. 이렇게 에이전트에게 무엇을 맡기고 어떻게 맡길지 설계하면, 에이전트의 QA도 믿을 수 있는 검증 단계가 될 수 있다는 걸 배웠습니다.
+| 시점 | 주체 | 맡은 일 |
+| --- | --- | --- |
+| 검수 준비 | 개발자 | 반복할 작업을 선별해 전용 도구를 만들고 QA 서버에 등록합니다. |
+| 계획 수립 | 대화 모델 | 동료에게 빠진 조건을 묻고 검수 항목과 기대 결과를 정리합니다. |
+| 계획 승인 | 동료 | 검수 목적에 맞게 범위와 기대 결과를 확인하고 승인합니다. |
+| 검수 진행 | 실행 모델 | 화면을 보고 도구와 실행 순서를 정합니다. |
+| 도구 실행 | QA 서버 | 브라우저를 조작하고 직접 확인한 결과를 기록합니다. |
+| 판정 제출 | 실행 모델 | 실행 결과를 해석해 판정을 제출합니다. |
+| 판정 검증 | QA 서버 | 직접 확인할 수 있는 항목에 대해 승인한 범위와 기록을 대조해 누락을 검사합니다. |
+
+화면에 따라 다음 행동이 달라지는 일은 실행 모델이 범용 도구를 골라 처리하도록 했습니다. 저는 **같은 절차를 빠짐없이 반복해야 하고 QA 서버가 성공 여부를 직접 확인할 수 있는 작업**에만 전용 도구를 추가했습니다. 한 번 만들어 둔 도구는 다른 검수에서 같은 작업이 필요할 때도 그대로 쓸 수 있습니다.
+
+이렇게 역할을 나누면 실행 모델은 상황에 맞춰 자율적으로 행동하고 동료는 개발자가 매번 개입하지 않아도 검수 결과를 믿고 다음 일을 진행할 수 있습니다.
+
+**에이전트에게 무엇을 맡기고 어떻게 맡길지를 설계하면, 에이전트의 QA도 믿을 수 있는 검증 단계가 될 수 있다는 것을 배웠습니다.**
