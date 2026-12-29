@@ -1,104 +1,75 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // 완성된 그림으로 시작한다. 실측 타임라인은 단계 간격도 기록된 시간을 따른다.
-  function player(figure, captions, draw, times) {
-    const stage = document.createElement('div');
-    stage.className = 'bp-stage';
-    stage.setAttribute('role', 'status');
-    const controls = document.createElement('div');
-    controls.className = 'bp-controls';
-    controls.innerHTML = '<button type="button">이전</button><button type="button">재생</button><button type="button">다음</button>';
-    const note = figure.querySelector('.bp-note');
-    note.before(stage);
-    figure.append(controls);
-    controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', figure.querySelector('figcaption').firstChild.textContent);
-    const [prev, play, next] = controls.children;
-    const last = captions.length - 1;
-    const stops = times || captions.map((_, i) => i * 2200);
-    const speed = times && stops[last] < 3500 ? 0.5 : 1;
-    let step = last;
-    let elapsed = stops[last];
-    let frame;
+  for (const list of document.querySelectorAll('.bp-steps')) {
+    const figure = list.closest('figure');
+    const elements = figure.querySelectorAll('[data-at]');
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'bp-play';
+    play.textContent = '재생';
+    list.after(play);
+    const buttons = Array.from(list.children, (item, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.textContent;
+      button.onclick = () => {
+        seek(stops[i]);
+        pause();
+      };
+      item.replaceChildren(button);
+      return button;
+    });
 
-    function render() {
-      prev.disabled = elapsed === 0;
-      next.disabled = step === last;
-      stage.innerHTML = '<b>' + (step + 1) + ' / ' + captions.length + '</b><span></span>';
-      stage.lastChild.textContent = captions[step];
-      draw(step);
-    }
+    // 타임라인은 기록된 간격을 유지한 채 절반 속도로 재생한다.
+    const times = figure.dataset.times;
+    const stops = times ? times.split(' ').map(t => Number(t) * 2) : buttons.map((_, i) => i * 2200);
+    const last = stops.at(-1);
+    let elapsed = last;
+    let step = -1;
+    let frame;
 
     function seek(ms) {
       elapsed = ms;
-      if (times) figure.style.setProperty('--played', (ms / stops[last] * 100) + '%');
       const at = stops.findLastIndex(t => t <= ms);
-      if (step !== at) {
-        step = at;
-        render();
+      if (times) {
+        const position = reduced.matches ? stops[at] : Math.min(ms, last);
+        figure.style.setProperty('--played', position / last * 100 + '%');
       }
+      if (step === at) return;
+      step = at;
+      buttons.forEach((button, i) => {
+        if (i === step) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+      elements.forEach(el => el.classList.toggle('bp-later', Number(el.dataset.at) > step + 1));
     }
 
     function pause() {
       cancelAnimationFrame(frame);
       frame = null;
-      play.textContent = elapsed && step !== last ? '계속 재생' : '재생';
       figure.classList.remove('bp-playing');
-      prev.disabled = elapsed === 0;
+      play.textContent = elapsed && elapsed < last ? '계속 재생' : '재생';
     }
 
-    function jump(to) {
-      seek(stops[to]);
-      pause();
-    }
-
-    prev.onclick = () => jump(Math.max(0, step - 1));
-    next.onclick = () => jump(Math.min(last, step + 1));
     play.onclick = () => {
       if (frame) return pause();
-      if (step === last) seek(0);
-      const start = performance.now() - elapsed / speed;
-      play.textContent = '일시정지';
+      if (elapsed >= last) seek(0);
+      const start = performance.now() - elapsed;
       figure.classList.add('bp-playing');
+      play.textContent = '일시정지';
       function tick(now) {
-        const ms = Math.max(0, now - start) * speed;
-        if (ms >= stops[last]) return jump(last);
-        if (!reduced.matches || ms >= stops[step + 1]) seek(ms);
+        seek(Math.max(0, now - start));
+        if (elapsed >= last + 1800) {
+          buttons[step].removeAttribute('aria-current');
+          step = -1;
+          pause();
+          return;
+        }
         frame = requestAnimationFrame(tick);
       }
       frame = requestAnimationFrame(tick);
     };
-    render();
-    return () => jump(last);
-  }
-
-  const pools = {
-    queue: [
-      [['A','B','C'], []],
-      [['A','B','C','D','E'], ['F','G']],
-      [['F','B','C','D','E'], ['G','H','I','J']],
-      [['F','G','H','D','E'], ['I','J','K','L','M']]
-    ],
-    shared: [
-      [['B 글','B 이미지','B 소리'], []],
-      [['B 글','B 이미지','B 소리','C 글','C 이미지'], ['C 소리']],
-      [['B 글','B 이미지','B 소리','C 글','C 이미지'], ['C 소리','A 메인']],
-      [['B 문제','C 문제','A 메인'], []]
-    ]
-  };
-
-  function drawPool(pool, step) {
-    pool.hidden = false;
-    const [slots, queue] = pools[pool.dataset.pool][step];
-    pool.querySelector('.bp-axis span').textContent = slots.length + ' / 5 사용 중';
-    pool.querySelector('.bp-slots').innerHTML = Array.from({length: 5}, (_, i) => {
-      if (!slots[i]) return '<span class="neutral bp-free">빈칸</span>';
-      const [student, task] = slots[i].split(' ');
-      const color = !task ? 'neutral' : student === 'A' ? 'info' : 'problem';
-      return '<span class="' + color + '"><b>' + student + '</b>' + (task ? '<small>' + task + '</small>' : '') + '</span>';
-    }).join('');
-    pool.querySelector('.bp-queueing div').innerHTML = queue.map(name => '<span>' + name + '</span>').join('') || '없음';
   }
 
   // 각 구간의 종료 직전 건수와 그 구간에 대여를 요청한 건의 p95(ms).
@@ -153,8 +124,6 @@
   // 한쪽 전송에 왕복의 절반, 각 실행에 1ms. 결과도 쿼리마다 돌아온다.
   const model = document.getElementById('bp-model');
   const rtt = model.querySelector('input');
-  const modelFigure = model.closest('figure');
-  const modelCaptions = modelFigure.dataset.scenes.split('|');
   function updateModel() {
     const trip = rtt.valueAsNumber;
     const total = 3 * (trip + 1);
@@ -177,80 +146,5 @@
   }
   updateModel();
   model.hidden = false;
-  const finishModel = player(modelFigure, modelCaptions, () => {}, [0, 1800, 5400]);
-  rtt.oninput = () => { finishModel(); updateModel(); };
-
-  for (const figure of document.querySelectorAll('.bp[data-scenes]')) {
-    if (figure === modelFigure) continue;
-    const pool = figure.querySelector('.bp-pool');
-    const elements = figure.querySelectorAll('[data-at]');
-    const times = figure.dataset.times?.split(' ').map(Number);
-    player(figure, figure.dataset.scenes.split('|'), step => {
-      if (pool) drawPool(pool, step);
-      elements.forEach(el => el.classList.toggle('bp-later', Number(el.dataset.at) > step + 1));
-    }, times);
-  }
-
-  // 가로는 API 서버와 DB 사이, 세로는 사건 순서다. 선의 길이는 소요 시간이 아니다.
-  const methods = document.getElementById('bp-methods');
-  const options = Array.from(methods.querySelectorAll('.bp-options b'));
-  const tabs = document.createElement('div');
-  tabs.className = 'bp-tabs';
-  tabs.setAttribute('role', 'group');
-  tabs.setAttribute('aria-label', '조회 방식 선택');
-  const view = document.createElement('div');
-  view.className = 'bp-method-view';
-  const scenes = [
-    ['각 조회가 풀에 따로 요청합니다.', '세 커넥션을 얻으면 각자 쿼리를 보냅니다.', 'DB에서 동시에 실행할 기회가 있습니다. 가장 늦은 결과까지 기다립니다.'],
-    ['세 정보를 읽도록 SQL을 하나로 합칩니다.', '커넥션 하나로 통합한 SQL을 보냅니다.', '결과가 한 번에 돌아옵니다. 결과를 처리하는 코드도 달라집니다.'],
-    ['커넥션을 하나 빌립니다.', 'A를 보내고 응답을 기다립니다.', 'A의 응답이 도착해야 B를 보냅니다.', 'B의 응답이 도착해야 C를 보냅니다.', '응답을 하나씩 기다려 총 세 번 왕복합니다.'],
-    ['세 조회 모두 학생 번호만 있으면 시작할 수 있습니다.', 'A의 응답을 받기 전에 B와 C도 보냅니다.', 'DB는 한 커넥션에서 A, B, C를 순서대로 실행합니다.', '결과도 차례로 돌아옵니다. 다음 쿼리를 보내려고 기다린 구간이 사라졌습니다.']
-  ];
-  const buttons = options.map((label, i) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label.textContent;
-    button.onclick = () => showMethod(i);
-    tabs.append(button);
-    return button;
-  });
-  methods.replaceChildren(tabs, view);
-  let finishMethod;
-  function showMethod(mode) {
-    finishMethod?.();
-    const figure = methods.closest('figure');
-    figure.querySelector('.bp-stage')?.remove();
-    figure.querySelector('.bp-controls')?.remove();
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === mode));
-    const parallel = mode === 0;
-    const merged = mode === 1;
-    const serial = mode === 2;
-    const piped = mode === 3;
-    const queries = merged ? ['A+B+C'] : ['A','B','C'];
-    const lanes = parallel ? 3 : 1;
-    const packet = (name, i, answer) => {
-      const y = serial ? 2 * i + Number(answer) : piped ? i + 3 * Number(answer) : Number(answer);
-      const at = serial ? i + 2 + Number(answer) : answer ? scenes[mode].length : 2;
-      const color = answer ? '#845ef7' : '#228be6';
-      const path = answer ? 'M98 2L2 21' : 'M2 2L98 21';
-      const delay = piped ? i * 360 : serial && !answer && i > 0 ? 650 : 0;
-      return '<div class="bp-arrow' + (answer ? ' bp-back' : '') + '" data-at="' + at +
-        '" style="grid-row:' + (y + 1) + ';--delay:' + delay + 'ms">' +
-        '<svg viewBox="0 0 100 27" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" pathLength="1" d="' +
-        path + '" fill="none" stroke="' + color + '" stroke-width="2"/></svg><b class="' + (answer ? 'bp-entry' : 'info') +
-        '">' + name + (answer ? ' 결과' : ' 전송') + '</b></div>';
-    };
-    const lane = (letters, i) => '<div><b>커넥션 ' + (i + 1) + '</b><div class="bp-axis"><span>API</span><span>DB</span></div>' +
-      '<div class="bp-ladder">' + letters.map((name, j) => packet(name, j, false) + packet(name, j, true)).join('') + '</div></div>';
-    view.innerHTML = '<div class="bp-packets">' + (parallel ? queries.map((name, i) => lane([name], i)).join('') : lane(queries, 0)) +
-      '</div><div class="bp-order" data-at="' + (piped ? 3 : 2) + '">DB 실행　<b>' +
-      (parallel ? 'A　|　B　|　C' : merged ? '통합 SQL 한 번' : 'A → B → C') + '</b>　·　커넥션 ' + lanes + '개</div>';
-    finishMethod = player(figure, scenes[mode], step => {
-      view.querySelectorAll('[data-at]').forEach(el => {
-        el.classList.toggle('bp-later', Number(el.dataset.at) > step + 1);
-        el.classList.toggle('bp-now', Boolean(step) && Number(el.dataset.at) === step + 1 && figure.classList.contains('bp-playing'));
-      });
-    });
-  }
-  showMethod(3);
+  rtt.oninput = updateModel;
 })();

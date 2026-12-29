@@ -44,7 +44,7 @@ published: true
 
 학생이 메인 화면에 들어오면 두 API가 함께 호출됩니다. 개발 PC에서 여러 학생이 한꺼번에 접속하는 상황을 재현했더니 로그인부터 메인 화면에 필요한 응답을 다 받기까지 4초 넘게 걸리는 경우가 생겼습니다. 그런데 먼저 응답한 쪽은 새로 추가한 메인 진입 API였습니다. **오히려 기존 메인 정보 조회 API의 응답을 가장 오래 기다려야 했습니다.**
 
-<figure class="bp" markdown="0" data-scenes="학생이 메인 화면으로 돌아오면 두 요청이 함께 출발합니다.|칭찬을 골랐을 때도 메인 정보 조회는 진행 중입니다.|두 응답이 모두 도착해야 기다림이 끝납니다." data-times="0 920 2000">
+<figure class="bp" markdown="0">
   <figcaption>학생 한 명이 메인 화면에 들어오면<small>두 요청의 예</small></figcaption>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
   <symbol id="bp-child" viewBox="0 0 36 36">
@@ -64,8 +64,7 @@ published: true
   </div>
   <div class="bp-line bp-entry"><b>메인 진입</b><span>칭찬 선택·저장</span><div class="bp-track"><i style="left:0%;right:54%"></i></div></div>
   <div class="bp-line info"><b>메인 정보 조회</b><span>등급·보상 조회</span><div class="bp-track"><i style="left:0%;right:0%"></i></div></div>
-  <div class="bp-brace" data-at="3" style="margin-left:46%">추가로 기다린 시간</div>
-  <div class="bp-note">두 요청을 함께 보냈지만 등급과 보상 정보가 나중에 도착했습니다.</div>
+  <div class="bp-brace" style="margin-left:46%">칭찬을 고른 뒤 등급과 보상을 기다린 시간</div>
 </figure>
 
 ### 개발 PC에서 DB 응답에 1ms의 지연을 추가한 이유
@@ -97,12 +96,12 @@ published: true
 
 운영 환경의 실제 왕복 시간은 측정하지 못했습니다. 짧은 지연이 반복되는 상황을 재현하기 위해 DB가 API 서버로 데이터를 보낼 때 1ms의 지연을 추가했습니다.
 
-<figure class="bp" markdown="0" data-scenes="첫 쿼리의 결과가 돌아올 때 1ms가 더 걸립니다.|두 번째 쿼리는 첫 응답을 받고 보냅니다. 누적 지연은 2ms입니다.|세 번째 응답까지 기다리면 3ms가 더 걸립니다.|열 번을 차례로 왕복하면 총 10ms가 더 걸립니다.">
+<figure class="bp" markdown="0">
   <figcaption>응답을 기다릴 때마다 더해지는 시간<small>순차 전송 예시</small></figcaption>
   <div class="bp-wire"><svg aria-hidden="true" class="bp-icon" viewBox="0 0 36 36"><use href="#bp-api"/></svg> API 서버 <span>쿼리 전송 →<br><b>← 결과 반환에 1ms 추가</b></span> DB <svg aria-hidden="true" class="bp-icon" viewBox="0 0 36 36"><use href="#bp-db"/></svg></div>
-  <div class="bp-delay"><i data-at="1">1</i><i data-at="2">2</i><i data-at="3">3</i><i data-at="4">4</i><i data-at="4">5</i><i data-at="4">6</i><i data-at="4">7</i><i data-at="4">8</i><i data-at="4">9</i><i data-at="4">10</i></div>
+  <div class="bp-delay"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i></div>
   <div class="bp-center">왕복 10번 × 추가 지연 1ms = <b class="wait">10ms</b></div>
-  <div class="bp-note">한 번의 왕복이 1ms씩 더 걸린다고 가정한 예입니다. 운영 환경의 실측값은 없습니다.</div>
+  <div class="bp-note">앞선 응답을 받은 뒤 다음 쿼리를 보낸다고 가정했습니다. 1ms는 운영 환경의 실측값이 아닙니다.</div>
 </figure>
 
 ### 여러 학생이 동시에 학습하는 상황을 어떻게 재현했을까?
@@ -110,11 +109,9 @@ published: true
 
 k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했습니다. 로그인한 학생 중 일부는 메인 화면만 보고 나갔고, 나머지는 문제를 풀고 답을 저장한 뒤 메인 화면으로 돌아왔습니다. 짧은 시간에 부하를 높이려고 문제를 읽고 푸는 시간은 생략했습니다.
 
-새 접속을 받는 시간이 끝나도 이미 접속한 학생은 마지막 요청까지 추적했습니다. 매번 DB를 같은 초기 상태로 복원하고 같은 학생에게 같은 문제를 배정했습니다. 각 조건을 네 번씩 실행하면서 회차마다 실행 순서를 바꿨습니다.
+60초가 지나면 새로운 학생의 접속만 중단하고, 이미 접속한 학생은 마지막 요청의 응답을 받을 때까지 시간을 쟀습니다.
 
-초당 42명 실험에서는 결과를 확인한 뒤 문제 조회를 개선하고도 커넥션 대기가 길었던 첫 실험을 모든 조건에서 제외했습니다. 이 글에서는 나머지 세 회차를 실행 순서대로 1~3회차로 표시했습니다.
-
-<figure class="bp" markdown="0" data-scenes="첫 학생이 로그인합니다.|첫 학생이 메인 화면에 들어갈 때 다음 학생이 접속합니다.|첫 학생은 문제를 불러오고 세 번째 학생은 로그인합니다.|메인 화면만 보고 나가는 학생도 있습니다.|공부를 마친 학생이 다시 메인 화면에 들어옵니다.">
+<figure class="bp" markdown="0">
   <figcaption>한 학생이 문제를 풀 때 다른 학생은 로그인합니다<small>접속 예시</small></figcaption>
   <div class="bp-students">
     <b class="info"><svg aria-hidden="true" class="bp-icon" viewBox="0 0 36 36"><use href="#bp-child"/></svg>A</b><span data-at="1">로그인</span><span data-at="2">메인</span><span class="problem" data-at="3">문제</span><span class="problem" data-at="4">저장</span><span data-at="5">복귀</span>
@@ -122,15 +119,22 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
     <b class="problem"><svg aria-hidden="true" class="bp-icon" viewBox="0 0 36 36"><use href="#bp-child"/></svg>C</b><span style="grid-column:4" data-at="3">로그인</span><span data-at="4">메인</span><span class="problem" data-at="5">문제</span>
   </div>
   <div class="bp-axis"><span>먼저 접속</span><span>시간 흐름 →</span></div>
+  <ol class="bp-steps">
+    <li>학생 A가 로그인합니다.</li>
+    <li>A가 메인 화면에 들어갈 때 B가 로그인합니다.</li>
+    <li>A가 문제를 불러올 때 C가 로그인합니다.</li>
+    <li>A가 답을 저장하는 동안 B는 메인 화면만 보고 나갑니다.</li>
+    <li>A가 메인 화면으로 돌아올 때 C는 문제를 불러옵니다.</li>
+  </ol>
   <div class="bp-note">초당 42명씩 60초 동안 접속했습니다. 60초가 지나도 진행 중인 요청은 끝까지 추적했습니다.</div>
 </figure>
 
 ### 칭찬 기능을 추가하자 얼마나 느려졌을까?
 {: id="칭찬-기능을-추가하자-얼마나-느려졌을까"}
 
-칭찬 기능을 추가하면서 메인 화면에 진입할 때뿐만 아니라 로그인할 때는 출석 상태를 갱신하고, 학습 결과를 저장할 때는 칭찬할 만한 일을 기록하도록 했습니다.
+칭찬 기능을 추가하면서 학생이 메인 화면을 얼마나 더 기다리게 됐는지 궁금했습니다. 그래서 칭찬 기능을 추가하기 전과 후로 나누어 로그인부터 메인 화면에 필요한 응답을 모두 받기까지 걸린 시간을 비교했습니다.
 
-이러한 변화로 학생이 메인 화면을 얼마나 더 기다리게 됐는지, 그중에서도 기존 메인 정보 조회 API는 얼마나 느려졌는지 확인하고 싶었습니다. 그래서 칭찬 기능을 추가하기 전과 후의 응답 시간을 두 가지 기준으로 비교했습니다.
+그중에서도 가장 늦게 응답했던 메인 정보 조회 API가 칭찬 기능을 추가하기 전에도 느렸는지 확인하기 위해 이 API의 응답 시간도 따로 비교했습니다.
 
 - **메인 화면 응답 시간** — 자동 로그인을 시작한 시점부터 메인 화면에 필요한 모든 API의 응답을 받을 때까지 걸린 시간입니다. 화면을 그리는 시간은 제외했습니다.
 - **메인 정보 조회 API 응답 시간** — 로그인 직후와 학습을 마치고 메인 화면으로 돌아왔을 때 호출되는 메인 정보 조회 API의 응답 시간입니다.
@@ -144,7 +148,15 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
   </div>
 </figure>
 
-응답 시간을 짧은 순서대로 줄 세웠을 때 95% 지점의 값이 **p95**입니다. 메인 정보 조회 API는 로그인 직후와 학습을 마치고 돌아왔을 때의 응답 시간을 한데 모아 p95를 구했습니다.
+칭찬 기능을 추가한 버전에서는 로그인할 때 출석 상태를 갱신하고, 학습 결과를 저장할 때 칭찬할 만한 일을 기록하는 작업도 함께 실행했습니다.
+
+칭찬 기능의 유무에 따른 차이를 확인하려면 학생들의 학습 상황도 같아야 했습니다. 그래서 매번 테스트를 시작하기 전에 DB를 같은 상태로 되돌리고, 같은 학생에게 같은 문제를 배정했습니다.
+
+평균 응답 시간만 보면 일부 학생이 몇 초씩 기다리는 상황을 놓칠 수 있습니다. 그래서 응답이 늦은 경우에도 대기 시간이 얼마나 늘었는지 확인하려고 **p95**를 비교했습니다.
+
+응답 시간을 짧은 순서대로 나열했을 때 95% 지점에 있는 값이 p95입니다. 예를 들어 메인 화면 응답 시간의 p95가 4초라면 학생 100명 중 약 5명은 메인 화면에 필요한 응답을 모두 받기까지 4초 이상 기다렸다는 뜻입니다.
+
+한 번의 측정 결과에만 의존하지 않도록 같은 조건에서 테스트를 반복하고, 회차마다 두 응답 시간의 p95를 각각 구했습니다. 메인 정보 조회 API는 로그인 직후와 학습을 마치고 돌아왔을 때의 응답 시간을 한데 모아 계산했습니다. 그래프에는 각 회차에서 구한 p95 중 가장 작은 값과 가장 큰 값을 표시했습니다.
 
 <figure class="bp bp-ranges" markdown="0">
   <figcaption>1~3회차의 응답 시간 p95<small>실측 · 초당 42명 · 60초</small></figcaption>
@@ -161,23 +173,24 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
   <div class="bp-note">각 선의 양 끝은 세 회차에서 얻은 p95의 최솟값과 최댓값입니다.</div>
 </figure>
 
-<figure class="bp" markdown="0" data-scenes="한 회차의 응답을 빠른 순서로 정렬합니다.|95% 지점의 응답 시간이 이 회차의 p95입니다.|각 회차에서 같은 방법으로 p95를 하나씩 구합니다.|세 값 중 가장 작은 값과 가장 큰 값을 표시합니다.">
+<figure class="bp" markdown="0">
   <figcaption>세 번의 p95가 하나의 범위가 되기까지<small>읽는 법</small></figcaption>
-  <div class="bp-percent" data-at="1"><i data-at="2">p95</i></div>
+  <div class="bp-center">① 한 회차의 응답을 빠른 순서로 정렬합니다.</div>
+  <div class="bp-percent"><i>② 95% 지점이 p95</i></div>
   <div class="bp-axis"><span>빠른 응답</span><span>느린 응답</span></div>
-  <div class="bp-four" data-at="3"><span>1회<b>4,260ms</b></span><span>2회<b>5,306ms</b></span><span>3회<b>5,251ms</b></span></div>
-  <div class="bp-center" data-at="4">첫 화면 응답 p95의 범위　<b class="info">4,260~5,306ms</b></div>
-  <div class="bp-note">95% 지점은 한 회차 안에서 찾고, 범위는 세 회차의 p95를 모아서 구합니다.</div>
+  <div class="bp-center">③ 같은 방법으로 각 회차의 p95를 구합니다.</div>
+  <div class="bp-four"><span>1회<b>4,260ms</b></span><span>2회<b>5,306ms</b></span><span>3회<b>5,251ms</b></span></div>
+  <div class="bp-order">④ 첫 화면 응답 p95의 최솟값과 최댓값<br><b class="info">4,260~5,306ms</b></div>
 </figure>
 
 칭찬 기능을 추가하기 전에는 메인 화면 응답 p95가 100ms 이내였는데, **기능을 추가하자 세 번 모두 4초를 넘겼습니다.**
 
-특히 눈에 띈 건 기존 메인 정보 조회였습니다. 칭찬을 고르고 저장하는 작업은 별도의 API로 분리했는데, 왜 기존 API의 응답까지 느려졌을까요?
+기존 메인 정보 조회 API의 응답 p95도 39~55ms에서 3,133~3,950ms로 늘었습니다.
+
+칭찬을 고르고 저장하는 작업은 별도의 API로 분리했는데, 왜 기존 API의 응답까지 느려졌을까요?
 
 ## 2. 커넥션을 쓰는 시간보다 기다리는 시간이 길었습니다
 {: id="커넥션을-쓰는-시간보다-기다리는-시간이-길었습니다"}
-
-메인 화면에 필요한 여러 API 중에서 왜 기존 메인 정보 조회 API의 응답을 가장 오래 기다려야 했을까요?
 
 원인을 찾기 위해 앞서 부하 테스트의 접속 규모를 정하는 과정에서 수집한 기록을 다시 살펴봤습니다.
 
@@ -187,13 +200,13 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
 
 실제로 한 학생이 공부를 마치고 메인 화면으로 돌아왔을 때 네 요청의 응답 시간을 살펴보겠습니다.
 
-<figure class="bp" markdown="0" data-scenes="네 요청의 시작점을 맞춰 비교합니다.|공지, 프로그램 목록, 메인 진입이 약 2초 만에 끝났습니다.|메인 정보 조회는 6,002ms 만에 끝났습니다." data-times="0 1941 6002">
+<figure class="bp" markdown="0">
   <figcaption>함께 보낸 네 요청의 응답 시간<small>실측 · 초당 64명 시도 · 60초</small></figcaption>
   <div class="bp-line neutral"><b>공지</b><span>1,933ms</span><div class="bp-track"><i style="left:0%;right:67.794%"></i></div></div>
   <div class="bp-line neutral"><b>프로그램 목록</b><span>1,936ms</span><div class="bp-track"><i style="left:0%;right:67.744%"></i></div></div>
   <div class="bp-line bp-entry"><b>메인 진입</b><span>1,941ms</span><div class="bp-track"><i style="left:0%;right:67.661%"></i></div></div>
   <div class="bp-line info"><b>메인 정보 조회</b><span>6,002ms</span><div class="bp-track"><i style="left:0%;right:0%"></i></div></div>
-  <div class="bp-brace" data-at="3" style="margin-left:32.34%">메인 진입 후 약 4초</div>
+  <div class="bp-brace" style="margin-left:32.34%">메인 진입 응답 후 약 4초 더 대기</div>
   <div class="bp-note">메인 정보 조회에 6초 이상 걸린 요청 중 가장 먼저 시작한 사례입니다. 네 요청은 1ms 안에 출발했고 각 막대는 요청별 소요 시간입니다.</div>
 </figure>
 
@@ -203,14 +216,30 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
 
 다섯 개가 모두 사용 중이면 다음 요청은 첫 쿼리를 보내기도 전에 기다립니다. 누군가 커넥션을 몇 초씩 쓰고 있는지 확인하려고 서버가 커넥션을 요청한 시각과 받은 시각, 반납한 시각을 따로 기록했습니다.
 
-<figure class="bp" markdown="0" data-scenes="세 요청이 하나씩 빌렸습니다. 아직 두 자리가 남습니다.|다섯 개를 모두 빌리면 다음 두 요청은 기다립니다.|A가 반납한 자리를 F가 빌립니다. 그사이 새 요청 세 건이 도착합니다.|두 개를 더 반납해도 새 요청이 더 많아 대기열은 길어집니다.">
+<figure class="bp" markdown="0">
   <figcaption>커넥션 다섯 개를 빌려 쓰는 과정<small>동작 예시</small></figcaption>
-  <div hidden class="bp-pool" data-pool="queue">
-    <div class="bp-axis"><b>커넥션 풀</b><span></span></div>
-    <div class="bp-slots"></div>
-    <div class="bp-queueing"><b>대기 중</b><div></div></div>
+  <div class="bp-queue-flow">
+    <div>
+      <b>① A, B, C가 하나씩 빌리면 두 자리가 남습니다.</b>
+      <div class="bp-slots"><span>A</span><span>B</span><span>C</span><span class="neutral">빈칸</span><span class="neutral">빈칸</span></div>
+      <div class="bp-queueing">대기 없음</div>
+    </div>
+    <div>
+      <b>② D와 E가 남은 두 자리를 채우면 F와 G는 기다립니다.</b>
+      <div class="bp-slots"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+      <div class="bp-queueing">2건 대기 · F G</div>
+    </div>
+    <div>
+      <b>③ A가 반납한 자리를 F가 빌리고, 새 요청 세 건이 도착합니다.</b>
+      <div class="bp-slots"><span>F</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+      <div class="bp-queueing">4건 대기 · G H I J</div>
+    </div>
+    <div>
+      <b>④ B와 C가 반납해도 새 요청이 세 건 더 들어와 줄이 길어집니다.</b>
+      <div class="bp-slots"><span>F</span><span>G</span><span>H</span><span>D</span><span>E</span></div>
+      <div class="bp-queueing">5건 대기 · I J K L M</div>
+    </div>
   </div>
-  <div class="bp-note">빈칸이 생길 때마다 다음 요청이 들어갑니다. 요청이 더 빨리 몰리면 줄이 길어집니다.</div>
 </figure>
 
 이 실험에서 모든 API의 기록을 모아 보니 커넥션을 한 번 빌려 쓴 시간은 p95 기준 약 4ms였고, 가장 긴 경우도 29ms가 채 되지 않았습니다. 그런데 **커넥션을 빌리기까지 기다린 시간은 p95 기준 약 2초에 달했습니다.**
@@ -248,11 +277,11 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
   <div class="bp-note">약 0.1초 간격으로 관측한 결과입니다. 두 막대 모두 오른쪽 끝이 5개입니다.</div>
 </figure>
 
-**API 서버에서는 확인할 때마다 다섯 개를 모두 빌려 쓰고 있었는데, DB에서 명령을 처리 중인 커넥션은 평균 한 개도 되지 않았습니다.**
+**API 서버에서는 확인할 때마다 다섯 개를 모두 빌려 쓰고 있었는데, DB에서 명령을 처리 중인 커넥션은 평균 한 개도 되지 않았습니다.** 이 수치만으로 DB 내부에서 생긴 지연까지 모두 배제할 수는 없습니다.
 
 예를 들어 쿼리를 하나씩 차례로 보내는 경우, DB가 결과를 전송한 뒤에도 API 서버는 그 응답을 받아야 다음 쿼리를 보낼 수 있습니다. 이때 DB에서는 해당 커넥션이 다음 명령을 기다리는 상태(`Sleep`)로 보이지만, 다른 요청은 아직 이 커넥션을 빌릴 수 없습니다.
 
-<figure class="bp" markdown="0" data-scenes="API 서버가 하나를 빌려 첫 쿼리를 보냅니다.|DB는 결과를 보냈습니다. API 서버는 아직 커넥션을 반납하지 않았습니다.|같은 커넥션으로 다음 쿼리까지 마치고 나서 반납합니다.">
+<figure class="bp" markdown="0">
   <figcaption>DB가 다음 명령을 기다릴 때도 커넥션은 사용 중입니다<small>순차 전송 예시</small></figcaption>
   <div class="bp-sleep">
     <b>API 서버</b><span>획득</span><span class="wait" data-at="2">첫 응답 대기</span><span data-at="3">반납</span>
@@ -260,29 +289,41 @@ k6로 60초 동안 매초 42명씩 가상 학생이 새로 접속하도록 했�
     <b>DB</b><span data-at="1">실행</span><span class="neutral" data-at="2">Sleep</span><span data-at="3">실행</span>
     <b>다른 요청</b><div class="bp-held wait">반납할 때까지 대기</div>
   </div>
-  <div class="bp-note">DB가 첫 결과를 보낸 후 다음 명령을 기다리는 구간을 확대한 예입니다.</div>
+  <ol class="bp-steps">
+    <li>API 서버가 커넥션을 빌려 첫 쿼리를 보냅니다.</li>
+    <li>DB는 결과를 보내고 다음 명령을 기다립니다. 다른 요청은 아직 이 커넥션을 쓸 수 없습니다.</li>
+    <li>API 서버가 다음 쿼리의 결과까지 받은 뒤 커넥션을 반납합니다.</li>
+  </ol>
 </figure>
 
-이 수치만으로 DB 내부에서 생긴 지연까지 모두 배제할 수는 없습니다. 다만 커넥션을 기다리는 시간이 길었던 만큼, 같은 풀을 쓰는 두 API가 각각 언제 커넥션을 빌리고 돌려주는지 살펴봤습니다. 메인 진입이 끝나고도 메인 정보를 4초나 더 기다린 이유를 찾기 위해서였습니다.
+커넥션을 빌리기까지 기다리는 시간이 길어지면서 API의 응답도 늦어지고 있었습니다.
+
+그런데 한 가지 의문이 남았습니다. 메인 진입과 메인 정보 조회는 같은 커넥션 풀을 사용합니다. 두 API 모두 커넥션을 기다려야 했다면, 왜 메인 정보 조회는 메인 진입보다 4초나 더 걸렸을까요?
+
+두 API가 커넥션을 사용하는 방식에 차이가 있는지 코드를 살펴봤습니다.
 
 ## 3. 메인 정보 조회는 왜 커넥션을 두 번 더 기다렸을까?
 {: id="메인-정보-조회가-두-번-더-기다린-이유"}
 
-두 API 모두 먼저 DB에서 학생의 인증 정보를 확인합니다. 이후 메인 진입은 칭찬을 고르고 기록하는 작업을 한 트랜잭션으로 묶습니다. 트랜잭션을 시작할 때 빌린 커넥션 하나로 학생의 학습 기록을 읽고, 어떤 칭찬을 건넬지 결정하고, 결과를 저장한 뒤 커넥션을 반납합니다.
+두 API는 학생 인증을 마친 뒤부터 커넥션을 사용하는 방식이 달랐습니다.
 
-<figure class="bp" markdown="0" data-scenes="메인 진입은 커넥션 하나로 칭찬을 고르고 기록합니다.|메인 정보 조회의 첫 세 함수는 각자 커넥션을 요청합니다.|세 조회가 끝나면 보상 내역 조회가 하나를 빌립니다.|목표를 정하지 않은 학생은 마지막에 두 개를 더 요청합니다.">
+메인 진입 API는 학생의 학습 기록을 조회하고, 칭찬을 고르고, 그 결과를 저장하는 작업을 하나의 트랜잭션으로 처리합니다. **트랜잭션을 시작할 때 빌린 커넥션 하나를 모든 작업이 끝날 때까지 사용합니다.**
+
+반면 메인 정보 조회 API는 **쿼리를 실행할 때마다 커넥션을 새로 빌립니다.**
+
+<figure class="bp" markdown="0">
   <figcaption>인증 이후 두 요청이 커넥션을 쓰는 방식<small>개선 전</small></figcaption>
-  <div class="bp-band bp-entry" data-at="1"><b>메인 진입 · 트랜잭션 한 번</b>
+  <div class="bp-band bp-entry"><b>메인 진입 · 트랜잭션 한 번</b>
     <div class="bp-route">학습 기록<i aria-hidden="true">→</i>칭찬 선택<i aria-hidden="true">→</i>결과 저장</div>
     <span class="bp-pins bp-entry" role="img" aria-label="대여 1회"><i></i></span> 획득부터 반납까지 하나를 유지
   </div>
-  <div class="bp-band info"><b>메인 정보 조회 · 단계마다 다시 대여</b>
-    <div class="bp-counts"><span data-at="2">① 학생·보상<span class="bp-pins info" role="img" aria-label="대여 3회"><i></i><i></i><i></i></span></span><span data-at="3">② 보상 내역<span class="bp-pins info" role="img" aria-label="대여 1회"><i></i></span></span><span data-at="4">③ 목표 안내<span class="bp-pins info" role="img" aria-label="대여 2회"><i></i><i></i></span></span></div>
+  <div class="bp-band info"><b>메인 정보 조회 · 단계마다 다시 대여 (총 6회)</b>
+    <div class="bp-counts"><span>① 학생·보상<span class="bp-pins info" role="img" aria-label="대여 3회"><i></i><i></i><i></i></span></span><span>② 보상 내역<span class="bp-pins info" role="img" aria-label="대여 1회"><i></i></span></span><span>③ 목표 안내<span class="bp-pins info" role="img" aria-label="대여 2회"><i></i><i></i></span></span></div>
   </div>
   <div class="bp-note">점 하나는 커넥션 대여 한 번입니다. 실험의 학생들은 모두 학습 목표를 정하기 전이었습니다.</div>
 </figure>
 
-메인 정보 조회는 쿼리를 실행할 때마다 커넥션을 빌립니다. 다음은 이 API에서 학생 정보를 읽는 과정을 간추린 코드입니다.
+메인 정보 조회 API가 실제로 몇 번이나 커넥션을 빌리는지 코드를 살펴보겠습니다.
 
 ```ts
 // ① 학생 정보와 보상 정보 조회
@@ -339,9 +380,8 @@ if (student.dailyGoal === 0) {
 
 아래는 새로 진행한 실험에서 한 학생이 보낸 두 요청을 추적한 결과입니다.
 
-<figure class="bp bp-trace" markdown="0" data-scenes="같은 학생의 두 요청이 거의 동시에 출발했습니다.|둘 다 인증에서 약 0.9초 기다린 뒤 메인 진입이 먼저 끝납니다.|①의 두 조회가 함께 기다렸습니다. 963ms를 따로 더하지 않습니다.|③에서 898ms를 더 기다렸습니다. 두 대기의 합은 응답 시각 차이와 거의 같습니다." data-times="0 918 1873.66 2777">
+<figure class="bp bp-trace" markdown="0" data-times="0 918 1873.66 2777">
   <figcaption>같은 학생의 두 요청에 기록된 긴 대기<small>별도 추적 · 초당 64명 · 10초</small></figcaption>
-  <div class="bp-center bp-log">HTTP 요청과 커넥션 기록에서 같은 요청 번호를 찾아 연결했습니다.</div>
   <div class="bp-traces">
     <b class="bp-entry">메인 진입</b>
     <div class="bp-line wait"><b>인증</b><span>906ms 대기</span><div class="bp-track"><i style="left:0.01837%;right:67.352%"></i></div></div>
@@ -356,7 +396,13 @@ if (student.dailyGoal === 0) {
     <div class="bp-axis"><span>시작</span><span style="left:36%">1초</span><span style="left:72%">2초</span><span>2.777초</span></div>
   </div>
   <div class="bp-sum" data-at="4"><div>①과 ③의 대기<b>965 + 898 = 1,863ms</b></div><div>두 응답의 도착 차이<b>2,777 − 918 = 1,859ms</b></div></div>
-  <div class="bp-note">주황색은 커넥션 대기입니다. ①의 두 대기는 거의 겹쳐서 마지막으로 끝난 조회의 대기만 셌습니다.<br>앞선 실험에서 예정된 접속을 모두 시작할 수 있었던 처음 10초에 맞춰 초당 64명씩 10초 동안 접속했습니다. 첫 번째 회차에서 메인 정보 조회가 가장 오래 걸린 사례입니다.</div>
+  <ol class="bp-steps">
+    <li>같은 학생의 두 요청이 거의 동시에 출발합니다.</li>
+    <li>두 요청 모두 인증에서 약 0.9초 기다린 뒤 메인 진입이 먼저 끝납니다.</li>
+    <li>별자리와 기준 시각 조회가 함께 기다렸으므로 965ms만 셉니다.</li>
+    <li>목표 안내에서 898ms를 더 기다립니다. 두 응답은 약 1.86초 차이로 도착합니다.</li>
+  </ol>
+  <div class="bp-note">주황색은 커넥션 대기입니다.<br>앞선 실험에서 예정된 접속을 모두 시작할 수 있었던 처음 10초에 맞춰 초당 64명씩 10초 동안 접속했습니다. 첫 번째 회차에서 메인 정보 조회가 가장 오래 걸린 사례입니다.</div>
 </figure>
 
 두 요청 모두 인증 과정에서 커넥션을 빌리기까지 약 0.9초를 기다렸습니다. 차이는 인증이 끝난 뒤부터 나타났습니다.
@@ -401,6 +447,22 @@ if (student.dailyGoal === 0) {
 
 `JOIN`이나 서브쿼리로 세 쿼리를 하나로 합치면 커넥션을 한 번만 빌리고 DB와도 한 번만 통신하면 됩니다. 다만 이렇게 하려면 기존 SQL을 다시 작성하고, 세 조회의 결과를 따로 받던 코드도 한 번에 받아 처리하도록 바꿔야 합니다.
 
+<figure class="bp" markdown="0">
+  <figcaption>세 조회를 각각 보낼 때와 SQL로 합칠 때<small>동작 비교</small></figcaption>
+  <div class="bp-pair">
+    <div class="bp-band info"><b>기존 병렬 · 커넥션 3개</b>
+      <div class="bp-route"><span>학생 정보</span><span>별자리</span><span>기준 시각</span></div>
+      <span class="bp-pins" role="img" aria-label="각각 한 개씩 대여"><i></i><i></i><i></i></span>
+      <div>각자 커넥션을 얻는 대로 전송</div>
+    </div>
+    <div class="bp-band bp-entry"><b>SQL 통합 · 커넥션 1개</b>
+      <div class="bp-route" style="justify-content:center">학생 정보 + 별자리 + 기준 시각</div>
+      <span class="bp-pins" role="img" aria-label="한 개 대여"><i></i></span>
+      <div>한 번에 전송하고 결과도 함께 처리</div>
+    </div>
+  </div>
+</figure>
+
 기존 SQL을 그대로 쓰려면 커넥션 하나를 빌려 세 쿼리를 차례로 실행하는 방법도 있습니다. 학생 정보를 받은 뒤 미확인 별자리를 조회하고, 그 응답을 받은 뒤 보상 기준 시각을 조회하는 식입니다. 이렇게 매번 응답을 기다리면 DB와 통신하는 시간이 쿼리마다 누적됩니다. 그동안 다른 요청은 이 커넥션을 빌릴 수 없습니다.
 
 그런데 세 조회 모두 학생 번호만 알면 시작할 수 있습니다. 그렇다면 **첫 번째 쿼리의 응답이 오기 전에 나머지 두 쿼리도 미리 보낼 수 있지 않을까요?**
@@ -412,18 +474,41 @@ if (student.dailyGoal === 0) {
 
 <figure class="bp" markdown="0">
   <figcaption>세 쿼리는 언제 DB로 출발할까?<small>동작 비교</small></figcaption>
-  <div id="bp-methods">
-    <div class="bp-options">
-      <div><b>기존 병렬</b>커넥션 3개 · 각자 얻는 대로 전송</div>
-      <div><b>SQL 통합</b>커넥션 1개 · SQL과 결과 처리 변경</div>
-      <div><b>순차 전송</b>커넥션 1개 · 앞선 응답 뒤에 전송</div>
-      <div><b>파이프라이닝</b>커넥션 1개 · 앞선 응답 전에 전송</div>
+  <div class="bp-packets">
+    <div><b>순차 전송</b>
+      <div class="bp-axis"><span>API</span><span>DB</span></div>
+      <div class="bp-ladder">
+        <div data-at="1"><b>A 전송</b></div>
+        <div data-at="3" class="bp-back" style="grid-row:4"><b>A 결과</b></div>
+        <div data-at="3" style="grid-row:5;--delay:.4s"><b>B 전송</b></div>
+        <div data-at="4" class="bp-back" style="grid-row:7;--delay:.8s"><b>B 결과</b></div>
+        <div data-at="4" style="grid-row:8;--delay:1.2s"><b>C 전송</b></div>
+        <div data-at="5" class="bp-back" style="grid-row:9"><b>C 결과</b></div>
+      </div>
+    </div>
+    <div><b>파이프라이닝</b>
+      <div class="bp-axis"><span>API</span><span>DB</span></div>
+      <div class="bp-ladder">
+        <div data-at="1"><b>A 전송</b></div>
+        <div data-at="2"><b>B 전송</b></div>
+        <div data-at="2" style="--delay:.4s"><b>C 전송</b></div>
+        <div data-at="3" class="bp-back"><b>A 결과</b></div>
+        <div data-at="4" class="bp-back"><b>B 결과</b></div>
+        <div data-at="4" class="bp-back" style="--delay:.4s"><b>C 결과</b></div>
+      </div>
     </div>
   </div>
-  <div class="bp-note">A는 학생 정보, B는 미확인 별자리, C는 보상 기준 시각입니다. 화살표는 전송 순서를 나타냅니다.</div>
+  <div class="bp-note">A는 학생 정보, B는 미확인 별자리, C는 보상 기준 시각입니다.<br>위에서 아래로 전송 순서를 읽습니다. 화살표 간격은 실제 소요 시간과 무관합니다.</div>
+  <ol class="bp-steps">
+    <li>두 방식 모두 커넥션 하나로 A를 보냅니다.</li>
+    <li>파이프라이닝은 A의 응답 전에 B와 C도 보냅니다.</li>
+    <li>순차 전송은 A의 응답을 받고 B를 보냅니다.</li>
+    <li>파이프라이닝은 결과를 모두 받습니다. 순차 전송은 B의 응답을 받고 C를 보냅니다.</li>
+    <li>순차 전송도 C의 결과를 받습니다. DB의 실행 순서는 둘 다 A, B, C입니다.</li>
+  </ol>
 </figure>
 
-<figure class="bp" markdown="0" data-scenes="두 방식 모두 커넥션을 하나씩 사용합니다.|첫 응답이 도착했습니다. 순차 전송은 이제 B를 보내고, 파이프라이닝은 이미 세 쿼리를 보냈습니다.|마지막 결과까지 왕복 시간은 순차 전송에서 세 번, 파이프라이닝에서 한 번 더해집니다.">
+<figure class="bp" markdown="0">
   <figcaption>왕복이 길어지면 두 방식은 얼마나 달라질까?<small>통신 모형 · 예시</small></figcaption>
   <div id="bp-model" hidden>
     <label for="bp-rtt">DB 왕복 시간 <output for="bp-rtt"></output></label>
@@ -498,21 +583,20 @@ Node.js의 `AsyncLocalStorage`를 이용하면 특정 함수에서 시작한 비
 
 `readTogether` 안에서도 세 조회의 결과를 기다릴 때는 여전히 `Promise.all`을 씁니다. **달라진 건 세 조회가 커넥션을 얻는 방식입니다.**
 
-<figure class="bp" markdown="0" data-scenes="변경 전에는 query를 호출할 때마다 풀에서 빌립니다.|readTogether가 하나를 먼저 빌리고 이번 작업 범위에 저장합니다.|이 범위에서 시작한 세 조회가 같은 커넥션을 찾습니다.|다른 학생의 작업은 별도 범위에서 실행됩니다.">
+<figure class="bp" markdown="0">
   <figcaption>세 함수는 그대로 두고 커넥션을 찾는 곳만 바꿉니다<small>트랜잭션 밖</small></figcaption>
   <div class="bp-pair bp-scope">
-    <div data-at="1"><b>변경 전</b>
+    <div><b>변경 전</b>
       <div>학생 정보 → query → <b>1</b></div><div>별자리 → query → <b>2</b></div><div>기준 시각 → query → <b>3</b></div>
       <span class="bp-pins info" role="img" aria-label="대여 3회"><i></i><i></i><i></i></span> 각각 풀에서 대여
     </div>
     <div><b>readTogether 적용 후</b>
-      <div class="bp-band info" data-at="2">학생 A · 커넥션 1 획득<br><b>AsyncLocalStorage</b>
-      <div data-at="3">학생 정보 · 별자리 · 기준 시각<br>↓<br>query → 같은 커넥션 1</div></div>
-      <small data-at="4">다른 학생 B의 작업 → 커넥션 2</small>
+      <div class="bp-band info">학생 A의 커넥션 1을<br><strong>AsyncLocalStorage</strong>에 저장
+      <div>학생 정보 · 별자리 · 기준 시각<br>↓<br>query → 같은 커넥션 1</div></div>
+      <small>다른 학생 B의 작업 → 커넥션 2</small>
     </div>
   </div>
   <div class="bp-order">query가 찾는 순서<br><b>트랜잭션 → readTogether → 풀에서 대여</b></div>
-  <div class="bp-note">먼저 찾은 커넥션을 사용합니다. Promise.all은 여전히 세 결과를 기다립니다.</div>
 </figure>
 
 <details class="bp-method" markdown="1">
@@ -554,13 +638,19 @@ async function readTogether(start) {
 
 조회 하나가 실패하면 `Promise.all`은 바로 오류를 돌려주지만, 나머지 두 쿼리는 이미 같은 커넥션으로 나갔을 수 있습니다. 그래서 `Promise.allSettled`로 나머지 조회가 끝날 때까지 기다린 뒤 처음 받은 오류를 전달했습니다. 로컬 DB에서 조회 하나를 일부러 실패시킨 뒤 다시 조회가 되는지, 사용 중인 커넥션이 남지 않는지 확인했습니다.
 
-<figure class="bp" markdown="0" data-scenes="세 조회가 같은 커넥션을 사용합니다.|A가 실패해도 B와 C가 끝나지 않았습니다.|B가 끝나도 C가 아직 남아 있습니다.|모두 끝나면 사용 범위를 닫고 반납한 뒤 호출자에게 오류가 전달됩니다." data-times="0 810 1950 3000">
+<figure class="bp" markdown="0" data-times="0 810 1950 3000">
   <figcaption>하나가 실패해도 나머지 조회가 끝날 때까지 기다립니다<small>실패 예시</small></figcaption>
-  <div class="bp-line fail"><b>조회 A</b><span>오류</span><div class="bp-track"><i style="left:0%;right:73%"></i></div></div>
-  <div class="bp-line info"><b>조회 B</b><span>완료</span><div class="bp-track"><i style="left:0%;right:35%"></i></div></div>
-  <div class="bp-line info"><b>조회 C</b><span>완료</span><div class="bp-track"><i style="left:0%;right:0%"></i></div></div>
-  <div class="bp-brace" style="margin-left:27%">모두 끝난 뒤 반납</div>
-  <div class="bp-note">실패한 뒤에도 이미 보낸 쿼리는 진행될 수 있습니다. 막대 길이는 설명을 위한 예입니다.</div>
+  <div class="bp-line fail"><b>조회 A</b><span data-at="2">오류</span><div class="bp-track"><i style="left:0%;right:73%"></i></div></div>
+  <div class="bp-line info"><b>조회 B</b><span data-at="3">완료</span><div class="bp-track"><i style="left:0%;right:35%"></i></div></div>
+  <div class="bp-line info"><b>조회 C</b><span data-at="4">완료</span><div class="bp-track"><i style="left:0%;right:0%"></i></div></div>
+  <div class="bp-brace" data-at="4" style="margin-left:27%">모두 끝난 뒤 반납</div>
+  <ol class="bp-steps">
+    <li>세 조회가 같은 커넥션을 씁니다.</li>
+    <li>A가 실패해도 B와 C는 진행 중입니다.</li>
+    <li>B가 끝나도 C가 남아 있어 반납을 미룹니다.</li>
+    <li>C까지 끝나면 사용 범위를 닫고 커넥션을 반납한 뒤 오류를 전달합니다.</li>
+  </ol>
+  <div class="bp-note">막대 길이는 설명을 위한 예입니다.</div>
 </figure>
 
 </details>
@@ -614,14 +704,22 @@ async function readTogether(start) {
 
 문제가 정해지면 글과 이미지, 소리의 식별자를 모두 알 수 있어 세 조회를 앞에서 만든 `readTogether`로 묶었습니다. 문제 하나당 커넥션을 빌리는 횟수가 세 번에서 한 번으로 줄었고, **전체 API에서 커넥션을 빌린 횟수도 매회 약 10% 줄었습니다.**
 
-<figure class="bp" markdown="0" data-scenes="학생 B의 문제 조회가 글·이미지·소리를 읽느라 세 개를 빌렸습니다.|학생 C도 세 개를 요청합니다. 공간이 두 칸뿐이라 소리 조회가 기다립니다.|학생 A의 메인 정보 조회도 빈자리를 기다립니다.|같은 상황에서 문제 한 건당 하나씩만 빌리면 학생 A도 바로 시작할 수 있습니다.">
+<figure class="bp" markdown="0">
   <figcaption>문제 조회가 메인 정보 조회에 미치는 영향<small>동작 예시</small></figcaption>
-  <div hidden class="bp-pool" data-pool="shared">
-    <div class="bp-axis"><b>커넥션 풀</b><span></span></div>
-    <div class="bp-slots"></div>
-    <div class="bp-queueing"><b>대기 중</b><div></div></div>
+  <div class="bp-pair">
+    <div><b>개선 전 · 문제 하나에 3개씩 요청</b>
+      <div class="bp-slots">
+        <span class="problem">B<small>글</small></span><span class="problem">B<small>이미지</small></span><span class="problem">B<small>소리</small></span><span class="problem">C<small>글</small></span><span class="problem">C<small>이미지</small></span>
+      </div>
+      <div class="bp-queueing">대기 중 · C의 소리, A의 메인 정보</div>
+    </div>
+    <div><b>개선 후 · 문제 하나에 1개씩 요청</b>
+      <div class="bp-slots">
+        <span class="problem">B<small>문제</small></span><span class="problem">C<small>문제</small></span><span class="info">A<small>메인</small></span><span class="neutral">빈칸</span><span class="neutral">빈칸</span>
+      </div>
+      <div class="bp-queueing info">대기 없이 A의 메인 정보 조회 시작</div>
+    </div>
   </div>
-  <div class="bp-note">학생 A가 메인 화면에 들어올 때 학생 B와 C는 다음 문제를 불러옵니다.</div>
 </figure>
 
 ## 7. 문제 조회를 개선하자 메인 화면도 빨라졌습니다
