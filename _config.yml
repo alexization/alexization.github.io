@@ -12,7 +12,7 @@ title_separator          : "-"
 subtitle                 : "내 기억력을 믿지 않는다. 꾸준히 기록하자."
 name                     : "백효석"
 alternate_name           : "alexization.github.io"
-description              : "백엔드, 데이터베이스, 인프라를 중심으로 Spring Boot, JPA, MySQL, Redis, 홈랩 운영 경험을 기록하는 효석의 기술 블로그입니다."
+description              : "Spring Boot, JPA, MySQL 기반 백엔드 개발과 AI 에이전트 도구, 홈랩 운영 경험을 기록하는 효석의 기술 블로그입니다."
 url                      : "https://alexization.github.io"
 baseurl                  : # the subpath of your site, e.g. "/blog"
 repository               : "alexization/alexization.github.io"  # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
@@ -80,6 +80,8 @@ author:
   avatar           : "/assets/images/author.png"  # path of avatar image, e.g. "/assets/images/bio-photo.jpg"
   avatar_small     : "/assets/images/author-avatar.webp" # 화면에 찍는 96·72px 아바타용 288px. avatar는 구조화 데이터가 그대로 씀
   bio              : "내 기억력을 믿지 않는다. 꾸준히 기록하자." # "I am an **amazing** person."
+  job_title        : "백엔드 엔지니어"
+  description      : "Spring Boot·JPA·MySQL로 서비스를 만들고 AI 에이전트 도구와 홈랩 운영 경험을 기록하는 백엔드 엔지니어" # 구조화 데이터용 소개. 화면에는 bio가 나옴
   location         : "Seoul, Korea"
   email            : # "alexization@gmail.com"
   links:

@@ -3,7 +3,7 @@
 <div class="post-meta">
   {%- if site.tag_archive.path and page.tags[0] %}
   {%- assign tags_sorted = page.tags | sort_natural %}
-  <span class="chips" itemprop="keywords">
+  <span class="chips">
     {%- for tag_word in tags_sorted -%}
     <a class="chip" href="{{ tag_word | slugify | prepend: '#' | prepend: site.tag_archive.path | relative_url }}" rel="tag">{{ tag_word }}</a>{% unless forloop.last %}<span class="chips__sep">, </span>{% endunless %}
     {%- endfor -%}

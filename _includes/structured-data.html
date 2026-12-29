@@ -31,7 +31,8 @@
       "name": {{ author_name | jsonify }},
       "url": {{ author_url | jsonify }},
       "image": {{ author_image | jsonify }},
-      "description": {{ author.bio | default: site.description | jsonify }}{% if author_same_as and author_same_as.size > 0 %},
+      "description": {{ author.description | default: site.description | jsonify }}{% if author.job_title %},
+      "jobTitle": {{ author.job_title | jsonify }}{% endif %}{% if author_same_as and author_same_as.size > 0 %},
       "sameAs": {{ author_same_as | jsonify }}{% endif %}
     }{% if page.collection == 'posts' %},
     {
