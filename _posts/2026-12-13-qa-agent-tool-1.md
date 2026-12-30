@@ -416,10 +416,12 @@ published: true
   {% capture satisfaction %}{% include blog/qa1-chart.html rows="1점:0,2점:4,3점:5,4점:6,5점:2" %}{% endcapture %}
   {{ satisfaction | replace: '명</b>', '건</b>' }}
   <div class="qa1-bracket qa1-green" aria-hidden="true"></div>
-  <div class="qa1-note"><b class="qa1-tag qa1-green">4~5점 8건</b>　전체 QA 시간이 줄었다고 답한 응답과 일치합니다.</div>
+  <div class="qa1-note"><b class="qa1-tag qa1-green">3점 이상 13건</b></div>
 </figure>
 
-설문 응답 17건 중 전반적인 만족도를 5점 만점에 4점 이상으로 평가한 응답은 8건이었습니다. 전체 QA 시간이 줄었다고 답한 8건 모두 여기에 해당했습니다.
+설문 응답 17건 중 전반적인 만족도를 5점 만점에 3점 이상으로 평가한 응답은 13건이었습니다.
+
+전체 QA 시간이 줄었다고 답한 8건은 모두 만족도가 4점 또는 5점이었습니다. 만족도가 3점인 5건 중 3건은 전체 QA 시간이 전과 비슷하다고 답했고, 2건은 비교하기 어렵다고 답했습니다.
 
 수학 학습 서비스의 QA를 위해 만든 이 도구를 다른 프로젝트에서도 써 보자는 제안이 나왔습니다. 지금은 여러 프로젝트에서 함께 쓸 수 있도록 **정식 사내 서비스로 발전시켜 나가고 있습니다.**
 
